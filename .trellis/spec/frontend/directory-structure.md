@@ -16,4 +16,7 @@ The active local product is `frontend/src/campus/`. `frontend/vite.config.js` ch
 
 ## Naming and boundaries
 
-React components use PascalCase `.jsx`; pure helpers use camelCase `.js`. Browser hooks start with `use`. Keep route-specific state in its page; extract a shared component only when the same behavior has multiple consumers. Campus features must not import the dormant full application or require its Tailwind/PWA graph. Existing upstream modules remain available outside the campus profile.
+React components use PascalCase `.jsx`; pure helpers use camelCase `.js`. Browser hooks start with `use`. Keep route-specific state in its page; extract a shared component only when the same behavior has multiple consumers. Campus features must not import the dormant full application or require its Tailwind/PWA graph.
+
+- **Cross-profile shared presentation (`src/shared/`)**: Modules shared between `src/campus/` and retained upstream views (such as `src/shared/resume-editorial/`) must depend only on `react` and scoped plain CSS (never `ResumeContext`, `dummy_resume.json`, Tailwind utilities, or full-app UI libraries) so `VITE_APP_PROFILE=campus-local` bundles stay isolated.
+- **Pruned vs. retained upstream modules**: Dormant Portfolio/Standalone, Payments, Fellowship/Community, ProjectVisualizer, and ResumeRoast subsystems have been physically removed; retained upstream resume/interview/career modules remain available outside the campus profile.
