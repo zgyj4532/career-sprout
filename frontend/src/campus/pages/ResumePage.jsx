@@ -7,6 +7,7 @@ import VoiceReview from '../components/VoiceReview'
 import TargetResumes from '../components/TargetResumes'
 import JobSelect from '../components/JobSelect'
 import ImportPanel from '../components/ImportPanel'
+import ResumeTemplateShowcase from '../components/ResumeTemplateShowcase'
 import { materialSaveOperation, saveMaterialOperation } from '../saveOperation'
 import useUnsavedWork from '../hooks/useUnsavedWork'
 import useMobileWorkspaceView from '../hooks/useMobileWorkspaceView'
@@ -15,7 +16,7 @@ import './ResumePage.css'
 
 const BLANK_DRAFT = JSON.stringify({ title: '', jobRole: '', text: '' })
 
-const RESUME_VIEWS = { edit: '编辑简历', import: '导入简历', versions: '已保存版本' }
+const RESUME_VIEWS = { edit: '编辑简历', import: '导入简历', versions: '已保存版本', templates: '模板与范例' }
 const RESUME_LEAVES = { materials: '补充材料与岗位', review: 'AI 润色与检查' }
 
 const POLISH_MODES = [
@@ -312,6 +313,12 @@ export default function ResumePage() {
       if (window.scrollY) window.scrollTo(0, 0)
     }
   }
+  function applyTemplateSkeleton(skeletonText) {
+    editText(skeletonText)
+    if (!title.trim()) setTitle('高密度技术简历草稿')
+    setNote('已将高密度 Builder 简历写作骨架填入编辑器（尚未保存，请替换为你的真实经历后再保存）。')
+    showView('edit')
+  }
   return <section className="resume-page campus-form">
     {isMobile ? <h1 className="resume-mobile-title">简历</h1> : <WorkspaceHeading kind="resume" title="把经历写成简历" description="先写一件你做过的事：你负责什么，最后做成了什么。" />}
     {leaf
@@ -449,6 +456,18 @@ export default function ResumePage() {
         {resumes === null && !error && <p role="status">正在读取已保存的简历…</p>}
       </div>
       <TargetResumes resumeId={currentId} jobId={jobId} disabled={recordLocked || dirty} onWorkChange={setTargetWork} />
+    </section>
+    <section id="resume-view-templates" className="campus-form" aria-labelledby="resume-heading-templates" hidden={view !== 'templates'}>
+      <ResumeTemplateShowcase
+        active={view === 'templates'}
+        headingRef={view === 'templates' ? viewHeading : null}
+        title={title}
+        jobRole={jobRole}
+        text={text}
+        material={material}
+        disabled={recordLocked}
+        onApplySkeleton={applyTemplateSkeleton}
+      />
     </section>
   </section>
 }

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { render } from '@testing-library/react'
 import { ResumeProvider, normalizeResumeData } from '../context/ResumeContext'
 import IvyLeague from '../components/resume/templates/IvyLeague'
+import EditorialBuilder from '../components/resume/templates/EditorialBuilder'
 import { buildResumeDocx } from '../utils/docxExport'
 
 // ── normalizeResumeData carries the new fields ────────────────────────────────
@@ -106,5 +107,23 @@ describe('buildResumeDocx — ordered export', () => {
     const blob = await buildResumeDocx(data)
     expect(blob).toBeInstanceOf(Blob)
     expect(blob.size).toBeGreaterThan(0)
+  })
+})
+
+describe('EditorialBuilder — drag-and-drop section order', () => {
+  test('renders candidate header and respects sectionOrder via OrderedSections', () => {
+    const { container } = render(
+      <ResumeProvider value={{ ...SAMPLE, sectionOrder: ['projects', 'experience', 'education', 'skills'] }}>
+        <EditorialBuilder />
+      </ResumeProvider>,
+    )
+    expect(container.querySelector('h1')?.textContent).toBe('Ada Lovelace')
+    const headings = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent)
+    expect(headings.slice(0, 4)).toEqual([
+      'Projects & Systems',
+      'Experience',
+      'Education',
+      'Skills & Tech Stack',
+    ])
   })
 })

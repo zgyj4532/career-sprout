@@ -195,6 +195,8 @@ it('replaces phone Resume tab metadata without releasing the dirty guard', async
     await act(async () => { await router.navigate(resumeOverview, { replace: true, state: { source: 'history', resumeTab: 'versions' } }) })
     expect(router.state.historyAction).toBe('REPLACE')
     expect(router.state.location.state).toEqual({ source: 'history', resumeTab: 'versions' })
+    await act(async () => { await router.navigate(resumeOverview, { replace: true, state: { source: 'history', resumeTab: 'templates' } }) })
+    expect(router.state.location.state).toEqual({ source: 'history', resumeTab: 'templates' })
     expect(confirm).not.toHaveBeenCalled()
 
     await act(async () => { await router.navigate(-1) })

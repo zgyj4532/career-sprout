@@ -5,7 +5,7 @@
 
 .resume-view-switch {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--line);
@@ -160,4 +160,112 @@
   .campus .resume-page summary { align-content: center; }
   .campus .resume-page :is(input, select, textarea) { font-size: max(1rem, 16px); }
   .campus .resume-page .resume-textarea { min-height: 9rem; }
+  .resume-view-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Editorial Builder Template Showcase & Responsive A4 Preview */
+.resume-page:has(#resume-view-templates:not([hidden])) {
+  width: min(100%, 1020px);
+}
+
+.resume-template-showcase {
+  min-width: 0;
+}
+
+.resume-template-header-card {
+  display: grid;
+  gap: 12px;
+}
+
+.resume-template-header-card h2 {
+  margin: 0 0 4px;
+}
+
+.resume-template-lead {
+  margin: 0;
+  color: var(--muted, #5c574f);
+  line-height: 1.5;
+}
+
+.resume-template-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.resume-template-mode-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #faf7f2);
+  max-width: 100%;
+}
+
+.campus .resume-template-mode-switch > button {
+  border-color: transparent;
+  border-radius: 9px;
+  background: transparent;
+  padding: 6px 12px;
+  font-weight: 600;
+}
+
+.campus .resume-template-mode-switch > button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.resume-template-guide-list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.resume-template-stage-outer {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #e8edf4;
+}
+
+.resume-template-stage-viewport {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.resume-template-stage-scale {
+  width: 960px;
+  transform-origin: top left;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .resume-template-mode-switch {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .campus .resume-template-mode-switch > button {
+    padding-inline: 6px;
+    font-size: 0.875rem;
+  }
+  .resume-template-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resume-template-stage-outer {
+    padding: 6px;
+    border-radius: 12px;
+  }
 }

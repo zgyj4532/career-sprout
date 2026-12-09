@@ -110,6 +110,7 @@ const ACCENT_PRESETS = {
   CSuite:             { defaultColor: 'indigo',   defaultFont: 'sans',   themePack: 'bold' },
 
   // tech
+  EditorialBuilder:   { defaultColor: 'blue',     defaultFont: 'inter',  themePack: 'corporate' },
   GitCommit:          { defaultColor: 'emerald',  defaultFont: 'mono',   themePack: 'mono' },
   IDETheme:           { defaultColor: 'indigo',   defaultFont: 'mono',   themePack: 'mono' },
   StackOverflow:      { defaultColor: 'amber',    defaultFont: 'sans',   themePack: 'bold' },
@@ -219,6 +220,7 @@ const _base = [
   { id: 'CSuite',               name: 'C-Suite',               category: 'Executive',   industry: 'general',    layout: 'Single Column', bestFor: 'C-suite with profile photo',      description: 'Full-bleed photo band plus KPI strip.', accent: '#4338ca', accentSoft: '#e0e7ff', fontFamily: '"Helvetica Neue", sans-serif', isPhoto: true },
 
   // ─── D. Tech / Engineering ───────────────────────────────────────────────
+  { id: 'EditorialBuilder',     name: 'Editorial Builder',     category: 'Tech',        industry: 'tech',       layout: 'Single Column', bestFor: 'Full-stack, AI & OSS builders',   description: 'High-density single-page A4 with KPI strip, semantic pills, inline code tokens, and QR portfolio card.', accent: '#1d4ed8', accentSoft: '#eff6ff', fontFamily: 'Inter, sans-serif', isPhoto: true },
   { id: 'GitCommit',            name: 'Git Commit',            category: 'Tech',        industry: 'tech',       layout: 'Single Column', bestFor: 'Backend / infra engineers',       description: 'Commit-log timeline on the left for experience.', accent: '#047857', accentSoft: '#d1fae5', fontFamily: '"SF Mono", monospace', isPhoto: false },
   { id: 'IDETheme',             name: 'IDE Theme',             category: 'Tech',        industry: 'tech',       layout: 'Single Column', bestFor: 'Senior engineers',                description: 'Code-editor chrome (tabs, line numbers) frames content.', accent: '#4338ca', accentSoft: '#e0e7ff', fontFamily: '"SF Mono", monospace', isPhoto: false },
   { id: 'StackOverflow',        name: 'Stack Overflow',        category: 'Tech',        industry: 'tech',       layout: 'Two Column',    bestFor: 'Reputation-driven engineers',     description: 'Score chips and tag-cloud skills.', accent: '#b45309', accentSoft: '#fef3c7', fontFamily: '"Helvetica Neue", sans-serif', isPhoto: false },

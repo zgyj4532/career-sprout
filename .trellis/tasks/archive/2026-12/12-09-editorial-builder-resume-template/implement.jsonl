@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Campus frontend architecture and entry boundary overview"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Campus forms, null safety, non-implicit persistence, and accessibility rules"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "Campus verification commands, code-splitting isolation, and surface proof rules"}
+{"file": ".trellis/spec/project/campus-phase1/verification.md", "reason": "Cross-layer campus constraints and browser/PDF proof standards"}
+{"file": ".trellis/tasks/12-09-editorial-builder-resume-template/research/template-architecture.md", "reason": "Dual-profile resume template research and A4 print calibration findings"}
+{"file": ".trellis/spec/project/campus-phase1/scope.md", "reason": "Phase 1 safe pruning principles and protected shared modules"}
+{"file": ".trellis/tasks/12-09-editorial-builder-resume-template/research/dead-code-audit.md", "reason": "Measured repository line counts and Tier-A deletion closure audit"}

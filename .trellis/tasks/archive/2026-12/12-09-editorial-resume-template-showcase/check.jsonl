@@ -1,0 +1,3 @@
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Verify dirty editor safety, honest null projection, and keyboard accessibility"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "Verify behavior tests, lint, 384MiB build, and bundle isolation"}
+{"file": ".trellis/spec/project/campus-phase1/verification.md", "reason": "Verify 360-1440px responsive surface, privacy redaction, and single-page A4 PDF"}

@@ -1,8 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
 import collaborationRoutes from './routes/collaboration.js';
-import roastRoutes from './routes/roast.js';
-import portfolioGithubRoutes from './routes/portfolioGithub.js';
 
 import dotenv from "dotenv";
 dotenv.config();
@@ -16,7 +14,6 @@ import helmet from 'helmet';
 import compressionMiddleware from './middleware/compression.js';
 import rateLimit from 'express-rate-limit';
 import searchRoutes from './routes/search.js';
-import portfolioRoutes from './routes/portfolio.js';
 import uploadRoutes from './routes/upload.js';
 import resumeRoutes from './routes/resume.js';
 import enhanceRoutes from './routes/enhance.js';
@@ -25,8 +22,6 @@ import jobsRoutes from './routes/jobsRoute.js';
 import salaryRoutes from './routes/salary.js';
 import jobTrackerRoutes from './routes/jobTracker.js';
 import jobAlertRoutes from './routes/jobAlerts.js';
-import communityRoutes from './routes/community.js';
-import fellowshipRoutes from './routes/fellowships.js';
 import interviewRoutes from './routes/interview.js';
 import gdprRoutes from './routes/gdpr.js';
 import userProfileRoutes from './routes/userProfile.js';
@@ -34,10 +29,8 @@ import twoFactorRoutes from './routes/twoFactor.js';
 import aiRoutes from './routes/ai.js';
 import emailTrackingRoutes from './routes/emailTracking.js';
 import repoAnalyzerRoutes from './routes/repoAnalyzer.js';
-import projectVisualizerRoutes from './routes/projectVisualizer.route.js';
 import adminRoutes from './routes/admin.js';
 import bullBoardRoutes from './routes/bullBoard.js';
-import webhookRoutes from './routes/webhook.js';
 
 import inputRoutes from'./routes/input.route.js';
 import recruiterRoutes from '../src/routes/recruiter.routes.js';
@@ -60,21 +53,12 @@ import swaggerSpec from './config/swagger.js';
 import { connectDB as baseConnectDB, disconnectDB, checkDBHealth } from './config/database.js';
 import { initJobFetcher } from './services/jobFetcher.js';
 import JobAlert from './models/JobAlert.model.js';
-import { initGitHubSyncCron } from './services/portfolioGitHubSync.js';
 import coverLetterRoutes from "./routes/coverLetter.js";
 
 const campusProfile = process.env.APP_PROFILE === 'campus-local';
-const shouldInitGitHubSyncCron =
-  !campusProfile &&
-  process.env.ENABLE_GITHUB_SYNC_CRON !== 'false' &&
-  process.env.NODE_ENV !== 'test';
 
 const connectDB = async (...args) => {
   await baseConnectDB(...args);
-
-  if (shouldInitGitHubSyncCron) {
-    initGitHubSyncCron();
-  }
 };
 
 import {
@@ -296,9 +280,6 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// Webhook route needs raw body, mount before express.json()
-app.use('/api/webhooks', webhookRoutes);
-
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -319,30 +300,17 @@ app.use('/api/auth', authRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/enhance', enhanceRoutes);
-app.use('/api/roast', roastRoutes);
 app.use("/api/cover-letter", coverLetterRoutes);
 app.use('/api/fetchjobs', jobsRoutes);
 app.use('/api/salary', salaryRoutes);
 app.use('/api/job-tracker', jobTrackerRoutes);
 app.use('/api/job-alerts', jobAlertRoutes);
-app.use('/api/community', communityRoutes);
-app.use('/api/fellowship', fellowshipRoutes);
 app.use('/api/interview', interviewRoutes);
 app.use("/api/upload", inputRoutes);
 app.use("/api/recruiter", recruiterRoutes);
 app.use("/api/outreach", outreachRoutes);
 app.use("/api/bugs", bugsRoutes);
-if (!campusProfile) {
-  import('./routes/payments.js').then((module) => {
-    app.use('/api/payments', module.default);
-    console.log('✅ Payment routes loaded');
-  }).catch((error) => {
-    console.warn('⚠️ Payment routes disabled:', error.message);
-  });
-}
 app.use('/api/collaboration', collaborationRoutes);
-app.use('/api/portfolio', portfolioRoutes);
-app.use('/api/portfolio/github', portfolioGithubRoutes);
 app.use('/api/user-profiles', userProfileRoutes);
 app.use('/api/gdpr', gdprRoutes);
 app.use('/api/auth/2fa', twoFactorRoutes);
@@ -351,7 +319,6 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/email-tracking', emailTrackingRoutes);
 app.use('/api/analyzer', repoAnalyzerRoutes);
 app.use('/api/readme-generator', readmeGeneratorRoutes);
-app.use('/api/project-visualizer', projectVisualizerRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin/queues', bullBoardRoutes);
 

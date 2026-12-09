@@ -79,6 +79,7 @@ export const ORDER_AWARE_TEMPLATE_IDS = new Set([
   'TokyoCompact',
   'StockholmScandi',
   // Wave 4 — tech / themed
+  'EditorialBuilder',
   'TechMono',
   'GitCommit',
   'IDETheme',

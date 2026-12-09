@@ -147,3 +147,40 @@ Completed reachable import, screenshot jobs, resume safety and novice recovery w
 ### Status
 
 [OK] **Completed**
+
+
+## Session 6: 精简超50%废弃上游代码并集成高密度 Builder 单页 A4 技术简历模板
+<!-- trellis-session: v=2 fp=5a8e4119cc2809da -->
+
+**Date**: 2026-12-09
+**Task**: 精简超50%废弃上游代码并集成高密度 Builder 单页 A4 技术简历模板
+**Branch**: `feat/editorial-builder-resume-prune`
+
+### Summary
+
+按档位A物理移除5大停用上游子系统（净削减59.09%纯源码/50.24%全仓受管文本行），同时构建零依赖高密度 Builder 单页 A4 技术简历共享层并双端接入校园版 /resume 与上游模板画廊。
+
+### Main Changes
+
+- 清理 Portfolio/Standalone、Payments/Webhook、Fellowship/Community/Firebase、ProjectVisualizer、ResumeRoast 共 1,326 个废弃文件及入口引用，保留全部可借鉴简历与 AI 求职模块
+- 新增 frontend/src/shared/resume-editorial/ 共享排版层（纯前端 SVG QR、完全脱敏林知行范例、防伪造/防 XSS 解析器、960x1357 A4 样式表与同源隐藏 iframe 单页打印隔离器）
+- 接入校园版 /resume 模板与范例标签页（支持范例/实时简历切换、脏草稿保护骨架套用、ResizeObserver 缩放与单页 A4 PDF 打印）及上游模板画廊 EditorialBuilder，并同步更新前端规范
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `0ef01ae9` | chore: 物理清理废弃作品集、支付与社区等无用模块（削减超50%代码） |
+| `8f472441` | feat(resume): 新增高密度 Builder 单页 A4 技术简历模板与校园版范例预览 |
+
+### Testing
+
+- [OK] 前后端 ESLint 0 错误；384MiB 堆上限构建通过且零敏感字符串泄露；Vitest 6/6 套件 91/91 用例全绿；Playwright Chromium 360/390/768/1440 零溢出且隐藏 iframe 导出严格 1 页 A4 PDF
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 推送 feat/editorial-builder-resume-prune 至 fork 远端并向 zgyj4532/career-sprout:main 创建 PR

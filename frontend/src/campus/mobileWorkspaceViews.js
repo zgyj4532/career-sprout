@@ -62,7 +62,7 @@ export function isWorkspaceViewSwitch(current, next) {
   return changed && currentParams.toString() === nextParams.toString()
 }
 
-const resumeTabs = new Set([undefined, 'edit', 'import', 'versions'])
+const resumeTabs = new Set([undefined, 'edit', 'import', 'versions', 'templates'])
 
 export function isResumeTabReplace(current, next, action) {
   if (action !== 'REPLACE' || !matchPath('/resume', current.pathname) || current.pathname !== next.pathname ||
