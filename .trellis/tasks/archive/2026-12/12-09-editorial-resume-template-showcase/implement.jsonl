@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Campus frontend architecture and entry boundary"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Form semantics, null safety, non-implicit save, and accessibility rules"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "Campus test, lint, 384MiB build, and surface proof requirements"}
+{"file": ".trellis/tasks/12-09-editorial-builder-resume-template/research/template-architecture.md", "reason": "Dual-profile template integration and single-page A4 print calibration"}

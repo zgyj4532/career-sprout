@@ -1,0 +1,29 @@
+{
+  "id": "editorial-builder-resume-template",
+  "name": "editorial-builder-resume-template",
+  "title": "高密度 Builder 技术简历模板与展示集成",
+  "description": "将高密度 Editorial Builder 单页 A4 技术简历模板纳入 CareerSprout 简历模板与展示体系",
+  "status": "completed",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "campus-dev",
+  "assignee": "campus-dev",
+  "createdAt": "2026-12-09",
+  "completedAt": "2026-12-09",
+  "branch": "feat/editorial-builder-resume-prune",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-09-prune-unused-upstream-code",
+    "12-09-editorial-resume-template-showcase"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

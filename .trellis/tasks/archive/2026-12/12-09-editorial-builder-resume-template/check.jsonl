@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend quality check index"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Verify form semantics, dirty-state preservation, and honest null projections"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "Verify behavior tests, lint, 384MiB campus build, and bundle isolation"}
+{"file": ".trellis/spec/project/campus-phase1/verification.md", "reason": "Verify 360-1440px responsive surface, privacy redaction, and A4 PDF proof"}
+{"file": ".trellis/tasks/12-09-editorial-builder-resume-template/research/template-architecture.md", "reason": "Verify dual-profile template architecture constraints"}
+{"file": ".trellis/spec/project/campus-phase1/scope.md", "reason": "Verify safe pruning invariants and protected modules"}
+{"file": ".trellis/tasks/12-09-editorial-builder-resume-template/research/dead-code-audit.md", "reason": "Verify >=50% line reduction against baseline audit"}
