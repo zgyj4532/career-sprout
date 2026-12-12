@@ -10,8 +10,9 @@ import { asyncHandler } from '../middleware/errorHandler.js'
 import { parseInChild, readImportImage } from './importParse.js'
 import { runImportModels } from './importAi.js'
 import { extractImageText } from './ocrService.js'
+import { renderPdfPagesToImages } from './pdfPageRenderer.js'
 import { campusError } from './errors.js'
-import { LIMITS } from './importLimits.js'
+import { LIMITS, limitError, noteScannedPdfPages } from './importLimits.js'
 import { importModelQuota } from './importModelQuota.js'
 import { IMPORT_ROOT, IMPORT_WORK_BYTES, accountImport, importQuotaBook, removeImportFiles } from './importStorage.js'
 import { confirmImport, previewConfirmation, restoreImport, retryImportCache } from './importConfirm.js'
@@ -23,8 +24,51 @@ const TYPES = new Map([
   ['image/png', 'png'], ['image/jpeg', 'jpeg'], ['image/webp', 'webp'],
 ])
 const LEASE_MS = 300000
+const TERMINAL_CODES = new Set([
+  'IMPORT_RESULT_UNKNOWN', 'IMPORT_VALIDATION', 'MODEL_BUDGET_EXCEEDED',
+  'NO_TEXT_LAYER', 'SCANNED_PAGE_LIMIT', 'FILE_LIMIT', 'TEXT_TOO_LONG',
+  'UNZIP_LIMIT', 'PAGE_LIMIT', 'PIXEL_LIMIT', 'FRAME_LIMIT',
+  'IMAGE_HEADER', 'DOCX_INVALID', 'IMPORT_TYPE',
+])
 const router = express.Router()
 const ownFilter = (id, uid) => ({ _id: id, userId: uid, purpose: { $ne: 'job' } })
+
+export function mergePageOcrText(priorText = '', ocrText = '') {
+  const cleanOcr = String(ocrText || '').trim()
+  const cleanPrior = String(priorText || '').trim()
+  if (!cleanPrior) return cleanOcr
+  if (!cleanOcr) return cleanPrior
+  const compactOcr = cleanOcr.replace(/\s+/g, '')
+  const missingLines = cleanPrior
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !compactOcr.includes(line.replace(/\s+/g, '')))
+  return missingLines.length ? `${missingLines.join('\n')}\n${cleanOcr}` : cleanOcr
+}
+
+export function failurePhase(code) {
+  switch (code) {
+    case 'SCANNED_PAGE_LIMIT':
+      return '材料已保留：需要图片识别的 PDF 页面超过 5 页上限，请节选简历页后重新上传'
+    case 'PAGE_LIMIT':
+      return '材料已保留：PDF 超过 30 页上限，请节选简历页后重新上传'
+    case 'NO_TEXT_LAYER':
+      return '材料已保留：未识别到可读文字，请核对原件或更换清晰文件'
+    case 'TEXT_TOO_LONG':
+      return '材料已保留：提取文字超过字数上限，请精简文件后重新上传'
+    case 'OCR_UNAVAILABLE':
+      return '材料已保留：图片文字识别服务未就绪，稍后可点击继续读取'
+    case 'OCR_TIMEOUT':
+      return '材料已保留：页面文字识别超时，可点击继续读取重试剩余页面'
+    case 'OCR_FAILED':
+      return '材料已保留：页面文字识别暂时未完成，可点击继续读取重试'
+    case 'PDF_RENDER_TIMEOUT':
+    case 'PDF_RENDER_FAILED':
+      return '材料已保留：扫描页渲染暂时未完成，可点击继续读取重试'
+    default:
+      return '材料已保留，整理未完成'
+  }
+}
 
 async function ownedDraft(id, uid) {
   if (!/^[a-f\d]{24}$/i.test(id)) throw campusError(404, 'IMPORT_NOT_FOUND', '没有找到这份导入。')
@@ -52,7 +96,7 @@ async function draftView(draft, { detail = true, ledger: suppliedLedger } = {}) 
   const status = ['saved', 'restored', 'restoring'].includes(ledger?.status) ? ledger.status : saving ? saveActive ? 'saving' : 'save_unknown' : draft.status
   const result = ledger?.frozen?.material || draft.result
   const kept = await hasOriginal(draft)
-  const terminal = ['IMPORT_RESULT_UNKNOWN', 'IMPORT_VALIDATION', 'MODEL_BUDGET_EXCEEDED', 'NO_TEXT_LAYER', 'FILE_LIMIT', 'TEXT_TOO_LONG', 'UNZIP_LIMIT', 'PAGE_LIMIT', 'PIXEL_LIMIT', 'FRAME_LIMIT', 'IMAGE_HEADER', 'DOCX_INVALID', 'IMPORT_TYPE'].includes(draft.errorCode)
+  const terminal = TERMINAL_CODES.has(draft.errorCode)
   const canContinue = !active && (saving || (!['ready', 'review', 'saved', 'restored', 'restoring', 'discarding'].includes(status) && kept && !terminal))
   const view = {
     id: String(draft._id), status, phase: status === 'save_unknown' ? '保存结果未知' : status === 'restoring' ? '恢复结果未知，可以继续恢复' : draft.phase,
@@ -95,7 +139,13 @@ async function releaseDraft(draft) {
   await CampusImportDraft.updateOne({ _id: draft._id, leaseToken: draft.leaseToken }, { $set: { leaseUntil: null } })
 }
 
-async function processDraft(draft) {
+export async function processDraft(draft, {
+  parseDocumentInChild = parseInChild,
+  renderPdfPages = renderPdfPagesToImages,
+  ocr = extractImageText,
+  readImage = readImportImage,
+  runModels = runImportModels,
+} = {}) {
   if (await CampusConfirmLedger.exists({ draftId: draft._id })) return confirmImport(draft)
   if (['saved', 'restored', 'ready', 'review'].includes(draft.status)) return null
   if (!await hasOriginal(draft)) throw campusError(409, 'IMPORT_FILE_MISSING', '上传没有完成或原件已丢失，请丢弃后更换文件。')
@@ -107,7 +157,7 @@ async function processDraft(draft) {
   try {
     if (!draft.parseComplete) {
       await persistDraft(draft, { status: 'processing', phase: '正在读取材料', errorCode: null })
-      const parsed = await parseInChild(draft.filePath, {
+      const parsed = await parseDocumentInChild(draft.filePath, {
         mode: draft.kind, previousBlocks: draft.toObject().blocks || [],
         onBlock: async (block) => {
           const blocks = [...(draft.blocks || [])]
@@ -121,10 +171,104 @@ async function processDraft(draft) {
         return null
       }
       const readFailed = (parsed.blocks || []).some((block) => block.status === 'failed')
-      await persistDraft(draft, { blocks: parsed.blocks || draft.blocks || [], issues: issueIds(parsed.issues || [], String(draft._id)), parseComplete: Boolean(parsed.ok && !readFailed), status: parsed.ok && !readFailed ? 'parsed' : 'failed', errorCode: readFailed ? 'PAGE_READ_FAILED' : parsed.code || null })
+      const parseOk = Boolean(parsed.ok && !readFailed)
+      const parseErrorCode = readFailed ? 'PAGE_READ_FAILED' : parsed.code || null
+      await persistDraft(draft, {
+        blocks: parsed.blocks || draft.blocks || [],
+        issues: issueIds(parsed.issues || [], String(draft._id)),
+        parseComplete: parseOk,
+        status: parseOk ? 'parsed' : 'failed',
+        ...(parseOk ? {} : { phase: failurePhase(parseErrorCode) }),
+        errorCode: parseErrorCode,
+      }, { processing: parseOk })
       // Do not spend the model budget on a truncated source. Completed pages
       // are durable and the parser retries only failed blocks on Continue.
-      if (!parsed.ok || readFailed) return null
+      if (!parseOk) return null
+    }
+    if (draft.kind === 'pdf') {
+      const snapshot = draft.toObject()
+      const currentBlocks = (snapshot.blocks || []).map((block) => ({ ...block }))
+      let currentIssues = [...(snapshot.issues || [])]
+      const pendingIndices = []
+      for (let index = 0; index < currentBlocks.length; index += 1) {
+        if (currentBlocks[index].kind === 'page' && currentBlocks[index].status === 'partial') {
+          pendingIndices.push(index)
+        }
+      }
+      if (pendingIndices.length > 0) {
+        noteScannedPdfPages(pendingIndices.length)
+        await persistDraft(draft, { status: 'processing', phase: '正在渲染扫描页面', errorCode: null })
+        const pageNumbers = pendingIndices.map((idx) => (
+          Number.isInteger(currentBlocks[idx].page) ? currentBlocks[idx].page : idx + 1
+        ))
+        const rendered = await renderPdfPages(draft.filePath, pageNumbers)
+        if (rendered?.busy) {
+          await persistDraft(draft, { status: 'busy', phase: '文件已收好，稍后可继续识别', errorCode: 'IMPORT_BUSY' }, { processing: false })
+          return null
+        }
+        const renderedMap = rendered?.pages instanceof Map
+          ? rendered.pages
+          : new Map(Object.entries(rendered?.pages || {}).map(([k, v]) => [Number(k), v]))
+        for (let step = 0; step < pendingIndices.length; step += 1) {
+          const blockIndex = pendingIndices[step]
+          const target = currentBlocks[blockIndex]
+          const pageNumber = pageNumbers[step]
+          const imageDataUrl = renderedMap.get(pageNumber)
+          if (!imageDataUrl) throw limitError('PDF_RENDER_FAILED')
+          await persistDraft(draft, {
+            status: 'processing',
+            phase: pendingIndices.length > 1 ? `正在识别扫描页文字（第 ${step + 1}/${pendingIndices.length} 页）` : '正在识别扫描页文字',
+            errorCode: null,
+          })
+          try {
+            const ocrText = await ocr({ imageDataUrl })
+            const mergedText = mergePageOcrText(target.text, ocrText)
+            if (mergedText.length > LIMITS.textChars) throw limitError('TEXT_TOO_LONG')
+            currentBlocks[blockIndex] = { ...target, text: mergedText, status: 'vision_unverified' }
+            currentIssues = [
+              ...currentIssues.filter((item) => !(item.blockId === target.id && ['NO_TEXT_LAYER', 'PDF_BODY_UNREAD', 'VISION_UNVERIFIED'].includes(item.code))),
+              {
+                id: `${target.id}-vision`,
+                code: 'VISION_UNVERIFIED',
+                blockId: target.id,
+                message: `第 ${pageNumber} 页文字由图片识别读取，可能存在遗漏或错字；请对照原件确认姓名、日期和重要内容。`,
+              },
+            ]
+          } catch (ocrError) {
+            if (ocrError?.code === 'NO_TEXT_LAYER') {
+              if (target.text?.trim()) {
+                currentBlocks[blockIndex] = { ...target, status: 'vision_unverified' }
+                currentIssues = [
+                  ...currentIssues.filter((item) => !(item.blockId === target.id && ['NO_TEXT_LAYER', 'PDF_BODY_UNREAD', 'VISION_UNVERIFIED'].includes(item.code))),
+                  {
+                    id: `${target.id}-vision`,
+                    code: 'VISION_UNVERIFIED',
+                    blockId: target.id,
+                    message: `第 ${pageNumber} 页图片未识别出额外文字，已保留原有文字层；请对照原件核对。`,
+                  },
+                ]
+              } else {
+                currentBlocks[blockIndex] = { ...target, text: '', status: 'unreadable' }
+                currentIssues = [
+                  ...currentIssues.filter((item) => !(item.blockId === target.id && ['NO_TEXT_LAYER', 'PDF_BODY_UNREAD', 'VISION_UNVERIFIED'].includes(item.code))),
+                  {
+                    id: `${target.id}-empty`,
+                    code: 'NO_TEXT_LAYER',
+                    blockId: target.id,
+                    message: `第 ${pageNumber} 页未识别出可读文字，请对照原件确认是否为空白页或装饰页。`,
+                  },
+                ]
+              }
+            } else {
+              throw ocrError
+            }
+          }
+          await persistDraft(draft, { blocks: currentBlocks, issues: issueIds(currentIssues, String(draft._id)) })
+        }
+        const totalChars = currentBlocks.reduce((sum, block) => sum + (block.text || '').length, 0)
+        if (!currentBlocks.some((block) => (block.text || '').trim())) throw limitError('NO_TEXT_LAYER')
+        if (totalChars > LIMITS.textChars) throw limitError('TEXT_TOO_LONG')
+      }
     }
     const isImage = ['png', 'jpeg', 'webp'].includes(draft.kind)
     if (isImage) {
@@ -132,11 +276,11 @@ async function processDraft(draft) {
       const needsOcr = currentBlocks.some((block) => block.kind === 'image' && !block.text?.trim())
       if (needsOcr) {
         await persistDraft(draft, { status: 'processing', phase: '正在识别图片文字', errorCode: null })
-        const imageDataUrl = await readImportImage(draft.filePath, draft.kind)
+        const imageDataUrl = await readImage(draft.filePath, draft.kind)
         const ocrBlocks = []
         for (const block of currentBlocks) {
           if (block.kind === 'image' && !block.text?.trim()) {
-            const text = await extractImageText({ imageDataUrl })
+            const text = await ocr({ imageDataUrl })
             ocrBlocks.push({ ...block, text, status: 'vision_unverified' })
           } else {
             ocrBlocks.push(block)
@@ -159,7 +303,7 @@ async function processDraft(draft) {
     // boundaries. Snapshot once so checkpoint persistence cannot rehydrate the
     // pipeline's in-flight source blocks or previously received model output.
     const material = draft.toObject()
-    const organized = await runImportModels({
+    const organized = await runModels({
       blocks: material.blocks, issues: material.issues,
       sourceText: (material.blocks || []).map((block) => block.text || '').join('\n'),
       quota: importModelQuota, operationId: String(draft._id), userId: draft.userId, state: material.modelState || {},
@@ -169,7 +313,8 @@ async function processDraft(draft) {
     await persistDraft(draft, { result: organized.result, blocks: organized.blocks || draft.blocks, issues, status: issues.length ? 'review' : 'ready', phase: issues.length ? '有几处需要确认' : '整理完成', errorCode: null }, { processing: false })
     return null
   } catch (error) {
-    await persistDraft(draft, { status: 'failed', phase: '材料已保留，整理未完成', errorCode: error.code || 'IMPORT_FAILED' }, { processing: false })
+    const code = error.code || 'IMPORT_FAILED'
+    await persistDraft(draft, { status: 'failed', phase: failurePhase(code), errorCode: code }, { processing: false })
     return null
   }
 }
@@ -197,7 +342,7 @@ router.post('/imports', asyncHandler(async (req, res) => {
   const mime = String(req.headers['content-type'] || '').split(';')[0].trim()
   const kind = TYPES.get(mime)
   const expectedBytes = Number(req.headers['content-length'])
-  if (!kind) throw campusError(415, 'IMPORT_TYPE', '只接受文字型 PDF、DOCX、PNG、JPEG 或 WEBP。')
+  if (!kind) throw campusError(415, 'IMPORT_TYPE', '只接受 PDF（含扫描版）、DOCX、PNG、JPEG 或 WEBP。')
   if (!Number.isSafeInteger(expectedBytes) || expectedBytes < 1) throw campusError(411, 'IMPORT_LENGTH', '上传需要声明文件长度。')
   if (expectedBytes > LIMITS.fileBytes) throw campusError(413, 'FILE_TOO_LARGE', '每份材料最多 10MB。')
   const id = new mongoose.Types.ObjectId()

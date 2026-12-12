@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import { inflateRawSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { load } from 'cheerio'
-import { LIMITS, limitError, zipEntries, imageHeaderFromBytes, notePdfPage } from './importLimits.js'
+import { LIMITS, limitError, zipEntries, imageHeaderFromBytes, notePdfPage, noteScannedPdfPages } from './importLimits.js'
 
 const require = createRequire(import.meta.url)
 
@@ -93,7 +93,7 @@ export function classifyPdfPage({ id, page, items, height, hasImages }) {
   const partial = !text || body.length === 0 || (hasImages && (body.length < 4 || text.length < 150))
   const block = { id, page, kind: 'page', text, status: partial ? 'partial' : 'read', hasImages }
   const issues = []
-  if (partial) issues.push(issue(block, text ? 'PDF_BODY_UNREAD' : 'NO_TEXT_LAYER', text ? '这一页可能只读到了页眉或少量文字，图片正文未读取。' : '这一页没有可读取的文字层；扫描版 PDF 暂不支持。'))
+  if (partial) issues.push(issue(block, text ? 'PDF_BODY_UNREAD' : 'NO_TEXT_LAYER', text ? '这一页可能只读到了页眉或少量文字，图片正文未读取。' : '这一页没有直接可读的文字层，需通过图片识别读取文字。'))
   else if (hasImages) issues.push(issue(block, 'PDF_IMAGE_UNVERIFIED', '这一页包含图片，无法确认图片中是否还有遗漏的文字。'))
   return { block, issues }
 }
@@ -108,7 +108,10 @@ export async function parsePdf(bytes, onBlock = async () => {}, previousBlocks =
   pdfjs.PDFJS.disableFontFace = true
   pdfjs.PDFJS.isEvalSupported = false
   pdfjs.PDFJS.maxImageSize = LIMITS.maxImagePixels
-  const document = await pdfjs.getDocument({ data: bytes })
+  const data = !Buffer.isBuffer(bytes) && bytes instanceof Uint8Array && bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+    ? bytes
+    : Uint8Array.from(bytes)
+  const document = await pdfjs.getDocument({ data })
   const blocks = []
   const issues = []
   let textLength = 0
@@ -116,11 +119,12 @@ export async function parsePdf(bytes, onBlock = async () => {}, previousBlocks =
     notePdfPage(document.numPages)
     for (let number = 1; number <= document.numPages; number += 1) {
       const id = `page-${number}`
-      const previous = previousBlocks.find((block) => block.id === id && block.status === 'read')
+      const previous = previousBlocks.find((block) => block.id === id && ['read', 'vision_unverified'].includes(block.status))
       if (previous) {
         blocks.push(previous)
         textLength += previous.text.length
-        if (previous.hasImages) issues.push(issue(previous, 'PDF_IMAGE_UNVERIFIED', '这一页包含图片，无法确认图片中是否还有遗漏的文字。'))
+        if (previous.status === 'vision_unverified') issues.push(issue(previous, 'VISION_UNVERIFIED', `第 ${number} 页文字由图片识别读取，可能存在遗漏或错字；请对照原件确认姓名、日期和重要内容。`))
+        else if (previous.hasImages) issues.push(issue(previous, 'PDF_IMAGE_UNVERIFIED', '这一页包含图片，无法确认图片中是否还有遗漏的文字。'))
         continue
       }
       let page
@@ -141,7 +145,9 @@ export async function parsePdf(bytes, onBlock = async () => {}, previousBlocks =
       issues.push(...parsed.issues)
       await onBlock(parsed.block)
     }
-    return finish(blocks, issues, { pages: document.numPages })
+    const partialCount = blocks.filter((block) => block.status === 'partial').length
+    noteScannedPdfPages(partialCount)
+    return finish(blocks, issues, { pages: document.numPages, needsVision: partialCount > 0 })
   } finally { await document.destroy() }
 }
 

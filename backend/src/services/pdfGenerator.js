@@ -2,6 +2,7 @@ import puppeteer from 'puppeteer';
 import { marked } from 'marked';
 import { load } from 'cheerio';
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import pdfParse from 'pdf-parse/lib/pdf-parse.js';
 import { campusError } from '../campus/errors.js';
 import { logEvent, safeErrorMetadata } from '../utils/diagnostics.js';
@@ -14,6 +15,29 @@ export function tryAcquireHeavyWork() {
   return true;
 }
 export function releaseHeavyWork() { active = false; }
+
+export function resolveBrowserExecutable(env = process.env, platform = process.platform) {
+  const candidates = [
+    env.PUPPETEER_EXECUTABLE_PATH,
+    env.CHROMIUM_PATH,
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome-stable',
+  ];
+  if (platform === 'win32') {
+    const pf = env.PROGRAMFILES || 'C:\\Program Files';
+    const pfx86 = env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
+    const local = env.LOCALAPPDATA || '';
+    candidates.push(
+      path.join(pf, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      path.join(pfx86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      local ? path.join(local, 'Google', 'Chrome', 'Application', 'chrome.exe') : '',
+      path.join(pfx86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      path.join(pf, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    );
+  }
+  return candidates.find((candidate) => candidate && existsSync(candidate)) || undefined;
+}
 const allowedTags = new Set(['h1', 'h2', 'h3', 'h4', 'p', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'br', 'hr', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span']);
 const escape = (text) => String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 export function sanitizeResumeHtml(html) {
@@ -55,7 +79,7 @@ async function render(input, options, markdown = false) {
     if (Buffer.byteLength(html, 'utf8') > 200000) throw campusError(422, 'RESUME_TOO_LONG', '简历内容过长，请精简后导出。');
     if (signal?.aborted) throw campusError(499, 'REQUEST_ABORTED', '导出已取消。');
     enterStage('launch');
-    const configuredExecutable = [process.env.PUPPETEER_EXECUTABLE_PATH, process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome-stable'].find((candidate) => candidate && existsSync(candidate));
+    const configuredExecutable = resolveBrowserExecutable();
     browser = await puppeteer.launch({
       headless: true,
       ...(configuredExecutable ? { executablePath: configuredExecutable } : {}),
