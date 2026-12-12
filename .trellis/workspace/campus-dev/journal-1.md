@@ -184,3 +184,40 @@ Completed reachable import, screenshot jobs, resume safety and novice recovery w
 ### Next Steps
 
 - 推送 feat/editorial-builder-resume-prune 至 fork 远端并向 zgyj4532/career-sprout:main 创建 PR
+
+
+## Session 7: 扫描版与混合型 PDF 简历离线渲染及百炼 OCR 逐页可恢复识别
+<!-- trellis-session: v=2 fp=8eb0de163e2c48e9 -->
+
+**Date**: 2026-12-12
+**Task**: 扫描版与混合型 PDF 简历离线渲染及百炼 OCR 逐页可恢复识别
+**Branch**: `feat/scanned-pdf-resume-import`
+
+### Summary
+
+跟进 GitHub Issue #1 剩余唯一代码缺口：基于内置无头 Chromium + 离线 pdf.js 实现单份最多 5 页、单页 ≤4MP 的扫描与混合 PDF 沙箱渲染，衔接百炼 qwen3.5-ocr 逐页断点恢复与 DeepSeek 对齐整理，并修复内置 pdf.js 共享 Buffer 偏移报错与解析失败配额释放问题。
+
+### Main Changes
+
+- 新增 backend/src/campus/pdfPageRenderer.js（断网拦截离线渲染、heavyWork 单并发门禁提前释放）及跨平台浏览器路径探测
+- 扩展 importLimits.js / importDocument.js / imports.js 支持纯扫描与混合页眉图片 PDF（≤5 页上限、逐页落盘恢复、VISION_UNVERIFIED 核对），修复 pdf.js Uint8Array 归一化与解析失败配额释放
+- 同步前端 ImportPanel / ImportConfirm / api.js 文案与错误码指引，并沉淀跨层规范至 verification.md
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `aece1323` | feat(import): 支持扫描版与混合型 PDF 简历离线渲染及百炼 OCR 逐页可恢复识别 |
+
+### Testing
+
+- [OK] 后端 scannedPdfImport 4/4 通过，校园回归 131/132 通过（仅 1 项 PR #8 既有差异），前后端 ESLint 0 错误
+- [OK] WSL 前端导入安全套件 23/23 通过，384MiB 堆上限构建通过，Chromium 1440px/390px 零溢出，真实扫描 PDF + 百炼 qwen3.5-ocr + DeepSeek 入库全链路实测通过（RSS 186MiB）
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 待 PR 合并后按 11-12-wsl-image-server-release 流程发布新版四镜像至 zgyjserver，并安排真人/真机与生产正式账号闭环验收
