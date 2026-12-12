@@ -1,0 +1,28 @@
+{
+  "id": "scanned-pdf-resume-import",
+  "name": "scanned-pdf-resume-import",
+  "title": "支持扫描版 PDF 简历导入识别并跟进 Issue #1",
+  "description": "实现 Issue #1 剩余的扫描版 PDF 简历渲染与百炼 OCR 识别链路（含页数/像素上限与失败恢复），并同步 Issue 验收进度。",
+  "status": "completed",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "campus-dev",
+  "assignee": "campus-dev",
+  "createdAt": "2026-12-12",
+  "completedAt": "2026-12-12",
+  "branch": "feat/scanned-pdf-resume-import",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {
+    "commit": "aece1323"
+  }
+}
