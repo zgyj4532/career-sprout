@@ -3,6 +3,8 @@ export const LIMITS = {
   docxUnzipBytes: 20 * 1024 * 1024,
   maxZipEntries: 2000,
   maxPdfPages: 30,
+  maxScannedPdfPages: 5,
+  maxRenderedPagePixels: 4_000_000,
   maxImagePixels: 40_000_000,
   maxFrames: 1,
   textChars: 20000,
@@ -21,6 +23,11 @@ export function addUnzipBytes(total, chunk) {
 
 export function notePdfPage(count) {
   if (count > LIMITS.maxPdfPages) throw limitError('PAGE_LIMIT')
+  return count
+}
+
+export function noteScannedPdfPages(count) {
+  if (count > LIMITS.maxScannedPdfPages) throw limitError('SCANNED_PAGE_LIMIT')
   return count
 }
 

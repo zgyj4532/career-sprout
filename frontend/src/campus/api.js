@@ -97,6 +97,12 @@ const RECOVERY_MESSAGES = {
   PDF_COMPRESSION_TIMEOUT: 'AI 压缩超时，原文未更改；请稍后重试。',
   PDF_COMPRESSION_UNSPLITTABLE: '无法安全按完整段落压缩，原文未更改；请手动分段精简。',
   EXPORT_BUSY: '已有批量导出正在进行，请稍后重试下载。',
+  SCANNED_PAGE_LIMIT: '这份 PDF 需要图片识别的页面超过 5 页上限，请节选简历页后重新上传。',
+  OCR_UNAVAILABLE: '图片文字识别服务暂未就绪；原件已保留，稍后可从导入记录继续读取。',
+  OCR_TIMEOUT: '页面文字识别超时；已完成识别的页面会保留，可点击继续读取重试剩余页面。',
+  OCR_FAILED: '页面文字识别暂时未完成；原件已保留，可稍后点击继续读取重试。',
+  PDF_RENDER_TIMEOUT: '扫描页渲染超时；原件已保留，可稍后点击继续读取重试。',
+  PDF_RENDER_FAILED: '扫描页渲染未完成；原件已保留，可稍后点击继续读取重试或更换文件。',
 }
 
 export async function campusFetch(path, options = {}) {

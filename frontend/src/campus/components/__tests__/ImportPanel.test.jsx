@@ -229,3 +229,37 @@ it('does not present a frozen save plan as a saved destination or receipt', asyn
   expect(screen.queryByText('这次保存改了什么')).not.toBeInTheDocument()
   expect(onSaved).not.toHaveBeenCalled()
 })
+
+it('advertises scanned PDF support, labels scanned page sources accurately, and requires review or explicit skip for VISION_UNVERIFIED', async () => {
+  const scannedDraft = {
+    ...draft,
+    status: 'review',
+    filename: '扫描简历.pdf',
+    phase: '有几处需要确认',
+    blocks: [
+      { id: 'page-1', page: 1, kind: 'page', status: 'vision_unverified', text: '扫描识别出的第一页内容' },
+      { id: 'image-1', kind: 'image', status: 'vision_unverified', text: '单张图片内容' },
+    ],
+    issues: [
+      { id: 'page-1-vision', code: 'VISION_UNVERIFIED', blockId: 'page-1', message: '第 1 页文字由图片识别读取，请对照原件核对。' },
+    ],
+  }
+  campusData.mockImplementation(async (path) => path === '/imports' ? { items: [scannedDraft] } : scannedDraft)
+  render(<MemoryRouter><ImportPanel /></MemoryRouter>)
+  fireEvent.click(screen.getByRole('button', { name: /导入简历/ }))
+  expect(screen.getByText('支持文字型或扫描版 PDF（扫描识别最多 5 页）、DOCX 和图片。')).toBeVisible()
+
+  fireEvent.click(await screen.findByRole('button', { name: '扫描简历.pdf · 有几处需要确认' }))
+  const saveButton = await screen.findByRole('button', { name: '补充我的档案，并更新《已有简历》' })
+  expect(saveButton).toBeDisabled()
+  expect(screen.getByRole('button', { name: '先保存其余内容，跳过待核对部分' })).toBeEnabled()
+
+  fireEvent.click(screen.getByRole('button', { name: '核对来源' }))
+  expect(await screen.findByText('扫描识别文字，请核对原件')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: '查看全部来源' }))
+  expect(screen.getByText('图片识别文字，请核对原图')).toBeVisible()
+
+  fireEvent.click(screen.getByRole('button', { name: '返回整理结果' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: '已核对这处，以上结果正确' }))
+  expect(screen.getByRole('button', { name: '补充我的档案，并更新《已有简历》' })).toBeEnabled()
+})

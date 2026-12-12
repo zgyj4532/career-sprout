@@ -252,3 +252,51 @@ Applies when changing default LLM provider selection (`aiProviders.js`), ASR pro
 
 Wrong: sending `image_url` to DeepSeek, installing a 300MB Python/OpenCV OCR stack inside the `768m` backend container, or letting `interview_questions` populate `draft` so clicking adopt overwrites the student's resume with interview questions.
 Correct: run stateless DashScope OCR first (`0` extra container RAM), ground DeepSeek JSON against the persisted OCR text, use `- ` bullets in polish prompts to avoid ungrounded numeral indices, and render `interview_questions` as a read-only panel with `draft: ''`.
+
+## Scanned and mixed PDF offline rendering & per-page Bailian OCR (2026-12-12)
+
+### 1. Scope / Trigger
+
+Applies when changing PDF resume parsing (`importDocument.js`, `importLimits.js`), offline PDF-to-image page rendering (`pdfPageRenderer.js`, `pdfGenerator.js`), or multi-page resume import OCR checkpoint recovery (`imports.js`, `ImportPanel.jsx`, `ImportConfirm.jsx`, `api.js`). Supersedes the historical "scanned-PDF rendering not enabled" boundary while preserving the `768m` backend container RAM limit, zero external dependency/credential additions, and mandatory human verification of OCR-derived text.
+
+### 2. Signatures
+
+- `LIMITS.maxScannedPdfPages = 5` and `LIMITS.maxRenderedPagePixels = 4_000_000` in `backend/src/campus/importLimits.js`; `noteScannedPdfPages(count)` throws `SCANNED_PAGE_LIMIT` when `count > 5`.
+- `renderPdfPagesToImages(filePath, pageNumbers, { signal?, timeoutMs?, maxPixels?, env?, onBlockedRequest? })` in `backend/src/campus/pdfPageRenderer.js`: acquires `tryAcquireHeavyWork()`, renders requested 1-based pages offline via headless Chromium + bundled `pdf.js v1.10.100` + packed `cmaps/*.bcmap` onto white-backed `<canvas>` (`<= maxPixels`), validates PNG headers via `imageHeaderFromBytes`, closes Chromium, releases `heavyWork`, and returns `{ busy: boolean, pages: Map<number, string> }`.
+- `resolveBrowserExecutable(env?, platform?)` in `backend/src/services/pdfGenerator.js` (re-exported by `pdfPageRenderer.js`): resolves configured env paths, Linux `/usr/bin/chromium*`, and `win32` Chrome/Edge paths.
+- `processDraft(draft, deps?)` and `mergePageOcrText(priorText, ocrText)` in `backend/src/campus/imports.js`.
+
+### 3. Contracts
+
+- **Hybrid page selection & bounded cap**: `parsePdf` keeps total pages `<= 30` (`PAGE_LIMIT`), classifies pages with sufficient body text as `status: 'read'`, and classifies both pure image/vector pages (`NO_TEXT_LAYER`) and sparse-header + image-body pages (`PDF_BODY_UNREAD`) as `status: 'partial'`. `parsePdf` rejects `partialCount > 5` with `SCANNED_PAGE_LIMIT` before launching any browser or spending OCR quota, and sets `needsVision: partialCount > 0` so 1–5 page scanned PDFs advance to Stage 2 instead of failing early.
+- **Bundled `pdf.js v1.10.100` `Uint8Array` invariant**: `pdf-parse`'s bundled `pdf.js v1.10.100` reads `data.buffer` from byte offset `0` and throws `FormatError: bad XRef entry` on Node `Buffer` instances backed by shared slab pools (`byteOffset > 0` or `byteLength !== buffer.byteLength`, common for `<4KB` files or `Buffer.concat`). Always normalize with `Uint8Array.from(bytes)` before `pdfjs.getDocument({ data })`.
+- **Offline SSRF-proof rendering & lock lifetime**: `renderPdfPagesToImages` enables `page.setRequestInterception(true)` and responds ONLY to `https://pdf-local.invalid/{index.html,pdf.js,pdf.worker.js,cmaps/*.bcmap}` (strict `/^[A-Za-z0-9._-]+\.bcmap$/`), aborting all other requests. Chromium MUST close and `releaseHeavyWork()` MUST run **before** dispatching network requests to DashScope `qwen3.5-ocr`, keeping peak RAM bounded (~186 MiB observed RSS) and avoiding holding the PDF export lock across upstream network latency.
+- **Per-page durable OCR checkpointing & provenance**: `processDraft` renders only remaining `status === 'partial'` pages, calls `ocrService.extractImageText` sequentially, merges any missing `PDF_BODY_UNREAD` header lines via `mergePageOcrText`, replaces `NO_TEXT_LAYER` / `PDF_BODY_UNREAD` on that block with `VISION_UNVERIFIED`, and persists `draft.blocks` + `draft.issues` after **every page**. On `OCR_TIMEOUT` / `OCR_FAILED` / `OCR_UNAVAILABLE`, `POST /api/campus/imports/:id/continue` renders and bills ONLY remaining `partial` pages. Individual blank decorative pages (`NO_TEXT_LAYER` from OCR) mark that block `status: 'unreadable'` without aborting readable sibling pages; only an all-empty document after OCR throws terminal `NO_TEXT_LAYER`.
+
+### 4. Validation & Error Matrix
+
+| Condition | Observable result |
+| --- | --- |
+| PDF has `> 30` total pages | `failed` with terminal `PAGE_LIMIT` (`canContinue: false`) |
+| PDF has `> 5` `partial` (scanned / image-body) pages | `failed` with terminal `SCANNED_PAGE_LIMIT` (`canContinue: false`), 0 render/OCR calls |
+| `heavyWork` lock busy during render | `status: 'busy'`, `code: 'IMPORT_BUSY'`, `canContinue: true`, original retained |
+| Chromium render fails or times out | `failed` with recoverable `PDF_RENDER_FAILED` / `PDF_RENDER_TIMEOUT` (`canContinue: true`) |
+| Page N OCR fails/times out after pages `1..N-1` succeed | Pages `1..N-1` persisted as `vision_unverified`; `canContinue: true` retries from page N only |
+| All pages empty even after OCR | `failed` with terminal `NO_TEXT_LAYER` (`canContinue: false`) |
+| Combined text across read + OCR pages `> 20,000` chars | `failed` with terminal `TEXT_TOO_LONG` (`canContinue: false`) |
+
+### 5. Good / Base / Bad Cases
+
+- **Good**: 3-page mixed PDF (page 1 native text, page 2 header + image body, page 3 pure scan) skips page 1 during render/OCR, merges page 2 header with `qwen3.5-ocr` output, recovers page 3 after a transient timeout without re-billing page 2, grounds via DeepSeek, and requires `VISION_UNVERIFIED` review on pages 2–3.
+- **Base**: 2-page native text PDF (`all blocks status === 'read'`) never launches Chromium or calls `qwen3.5-ocr`.
+- **Bad**: Passing a Node `Buffer` directly to `pdfjs.getDocument({ data: buffer })` (`bad XRef entry`), keeping headless Chromium open while awaiting 45s DashScope HTTP calls, or silently marking OCR-derived PDF pages as `status: 'read'` without `VISION_UNVERIFIED`.
+
+### 6. Tests Required
+
+- `backend/src/campus/__tests__/scannedPdfImport.test.js` (registered in `test:campus`): 1–5 page `needsVision` vs `>5` page `SCANNED_PAGE_LIMIT`, real headless Chromium offline rendering (`<= maxPixels`, `heavyWork` lock contention & release, external URL blocking), 3-page mixed PDF per-page checkpointing + `continue` recovery without duplicate OCR billing, and all-blank terminal `NO_TEXT_LAYER`.
+- `frontend/src/campus/components/__tests__/ImportPanel.test.jsx`: scanned PDF upload copy, `扫描识别文字，请核对原件` vs `图片识别文字，请核对原图` source labels, and `VISION_UNVERIFIED` review/skip gating.
+
+### 7. Wrong vs Correct
+
+Wrong: `pdfjs.getDocument({ data: nodeBuffer })`, holding `tryAcquireHeavyWork()` + open Chromium tabs during external DashScope OCR fetches, or re-running OCR on already-persisted `vision_unverified` pages during `/continue`.
+Correct: convert `Uint8Array.from(bytes)` for bundled `pdf.js`, render only `status === 'partial'` pages offline under `setRequestInterception(true)` and close Chromium + `releaseHeavyWork()` immediately, then checkpoint each page's `vision_unverified` text + `VISION_UNVERIFIED` issue to MongoDB as OCR completes.

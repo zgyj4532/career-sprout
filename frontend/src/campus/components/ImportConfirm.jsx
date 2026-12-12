@@ -47,7 +47,7 @@ export default function ImportConfirm({ draft, result, onChange, decisions, onDe
     <p>原件与抽出的文字会保留，直到你主动丢弃这份导入。DOCX 提供内容预览，不保证原排版。</p>
     {panel === 'source' ? <section className="import-source"><button type="button" onClick={back}>返回整理结果</button><button type="button" disabled={locked || draft.kept === false} onClick={onSource}>下载原件核对</button>
       {sourceBlockId && <button type="button" onClick={() => setSourceBlockId('')}>查看全部来源</button>}
-      {(draft.blocks || []).filter((block) => !sourceBlockId || block.id === sourceBlockId).map((block, index) => <article key={block.id || index}><h3>来源 {block.page || index + 1}</h3><p>{({ read: '已读取原文', parsed: '已读取原文', vision_unverified: '图片识别文字，请核对原图', failed: '这部分读取失败', unreadable: '这部分无法读取', partial: '这部分尚未读完' })[block.status] || '提取文字，供核对来源'}</p><p className="campus-preserve-text">{block.text || '这部分还没有读出文字。'}</p></article>)}
+      {(draft.blocks || []).filter((block) => !sourceBlockId || block.id === sourceBlockId).map((block, index) => <article key={block.id || index}><h3>来源 {block.page || index + 1}</h3><p>{({ read: '已读取原文', parsed: '已读取原文', vision_unverified: block.kind === 'page' ? '扫描识别文字，请核对原件' : '图片识别文字，请核对原图', failed: '这部分读取失败', unreadable: '这部分无法读取', partial: '这部分尚未读完' })[block.status] || '提取文字，供核对来源'}</p><p className="campus-preserve-text">{block.text || '这部分还没有读出文字。'}</p></article>)}
     </section> : <>
       {preview && <section aria-label="识别内容预览">
         <h3>识别内容预览</h3>

@@ -55,7 +55,7 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
   async function upload(file) {
     if (!file || busy || disabled || !canLeave()) return
     const type = TYPES[file.name.split('.').pop().toLowerCase()]
-    if (!type) { setNote('只接受文字型 PDF、DOCX、PNG、JPEG 或 WEBP。'); return }
+    if (!type) { setNote('只接受 PDF（含扫描版）、DOCX、PNG、JPEG 或 WEBP。'); return }
     if (file.size > 10 * 1024 * 1024) { setNote('文件超过 10MB，请压缩后再上传。'); return }
     setBusy(true); setError(null); setNote('正在收取文件…')
     try {
@@ -128,7 +128,7 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
   }
   const saved = draft?.saved || draft?.status === 'saved'
   return <section className={onViewResumes ? 'campus-form' : 'campus-panel campus-form'}>{!onViewResumes && <button type="button" aria-expanded={expanded || Boolean(draft)} disabled={Boolean(draft)} onClick={() => setExpanded((value) => !value)}>导入简历{draftTotal ? ` · ${draftTotal} 份记录` : ''}</button>}
-    <div hidden={!onViewResumes && !expanded && !draft}><p>支持文字型 PDF、DOCX 和图片。扫描 PDF 请改传原始图片。</p><label>上传已有简历<input type="file" accept=".pdf,.docx,image/png,image/jpeg,image/webp" disabled={disabled || busy} onChange={(event) => { upload(event.target.files?.[0]); event.target.value = '' }} /></label></div>
+    <div hidden={!onViewResumes && !expanded && !draft}><p>支持文字型或扫描版 PDF（扫描识别最多 5 页）、DOCX 和图片。</p><label>上传已有简历<input type="file" accept=".pdf,.docx,image/png,image/jpeg,image/webp" disabled={disabled || busy} onChange={(event) => { upload(event.target.files?.[0]); event.target.value = '' }} /></label></div>
     <RequestError error={error} onRetry={() => list().catch(setError)} />{note && <p role="status">{note}</p>}{busy && !draft && <p role="status">正在处理导入，请保留页面…</p>}
     {refreshPending && <div className="campus-actions"><p role="alert">导入或恢复已完成，但档案页面刷新失败。请只刷新档案，无需再次导入。</p><button type="button" disabled={busy} onClick={retryProfileRefresh}>只重试刷新档案</button></div>}
     {draft && <><ImportConfirm key={draft.id} profileMode={profileMode} draft={draft} result={result} onChange={setResult} decisions={decisions} onDecision={(id, value) => setDecisions((current) => ({ ...current, [id]: value }))} resumeId={resumeId} onResume={(id) => { setResumeId(id); setResumeTitle(draft.resumeChoices.find((row) => row.id === id)?.title || '') }} resumeTitle={resumeTitle} onTitle={setResumeTitle} onSave={(skipIssues) => act('confirm', { result, decisions, ...(resumeId ? { resumeId } : { resumeTitle }), skipIssues })} onContinue={() => { if (draft.status === 'save_unknown' || draft.status === 'saving') act('confirm'); else if (canLeave()) act('continue') }} onSource={source} busy={busy} disabled={disabled} />
