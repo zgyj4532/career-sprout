@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { campusData, campusFetch, resumeRows } from '../api'
+import { ChevronRightIcon } from '../art/Decor'
 import { CORE_NAV } from '../nav'
 import Slogan from '../components/Slogan'
 import RequestError from '../components/RequestError'
-import SpotlightCard from '../bits/SpotlightCard'
 
 export default function HomePage() {
   const [progress, setProgress] = useState(null)
@@ -29,17 +29,38 @@ export default function HomePage() {
         ? { to: `/resume?resumeId=${recentResume.id}`, action: `继续整理：${recentResume.title || '已保存的简历'}` }
         : { to: '/resume?import=1', action: '导入简历' }
   return <section className="campus-hero-text">
-    <p className="campus-kicker">职芽 · CareerSprout</p>
+    <p className="campus-kicker"><span className="campus-sprout-dot" aria-hidden="true" />职芽 · CareerSprout</p>
     <Slogan />
     <p>从已有的材料或感兴趣的事开始，不必先填完整份档案。</p>
     <RequestError error={error} onRetry={() => setReload((value) => value + 1)} />
     {!progress && !error && <p role="status">正在读取你的成长记录…</p>}
-    {progress && <>
-      <div className="campus-next-step campus-card"><h2>{unfinished || unfinishedImport || recentResume ? '接着上次的进度' : '从这里开始'}</h2><Link className="button primary" to={next.to}>{next.action}</Link><Link className="campus-interest-entry" to="/discovery">没简历也可以给我讲讲你感兴趣的事</Link></div>
-    </>}
+    {progress && (
+      <div className="campus-next-step campus-card">
+        <div className="campus-next-step-head">
+          <h2><span className="campus-sprout-dot" aria-hidden="true" />{unfinished || unfinishedImport || recentResume ? '接着上次的进度' : '从这里开始'}</h2>
+        </div>
+        <div className="campus-next-step-actions">
+          <Link className="button primary" to={next.to}>{next.action}</Link>
+          <Link className="campus-interest-entry" to="/discovery">没简历也可以给我讲讲你感兴趣的事</Link>
+        </div>
+      </div>
+    )}
     <details className="campus-examples"><summary>没有想法？看看怎样描述一次经历</summary><p>示例，不是你的资料：在一次课程小组任务中，我负责整理访谈记录，把重复的问题归类，并向组员说明发现。试着写出你实际做的事，不必添加没有发生的成果。</p></details>
     <nav className="campus-portal-grid" aria-label="可以做的事">
-      {CORE_NAV.map(({ to, label, copy, Icon }) => <Link className="campus-portal-card-link" key={to} to={to}><SpotlightCard className="campus-card campus-portal-card"><span className="campus-card-icon-box" aria-hidden="true"><Icon /></span><h2 className="campus-card-title">{label}</h2><p className="campus-card-desc">{copy}</p><span className="campus-card-watermark" aria-hidden="true"><Icon /></span></SpotlightCard></Link>)}
+      {CORE_NAV.map(({ to, label, copy, Icon }) => (
+        <Link className="campus-portal-card-link" key={to} to={to}>
+          <div className="campus-card campus-portal-card">
+            <div className="campus-portal-card-top">
+              <span className="campus-card-icon-box" aria-hidden="true"><Icon /></span>
+              <span className="campus-card-chevron" aria-hidden="true"><ChevronRightIcon /></span>
+            </div>
+            <div>
+              <h2 className="campus-card-title">{label}</h2>
+              <p className="campus-card-desc">{copy}</p>
+            </div>
+          </div>
+        </Link>
+      ))}
     </nav>
   </section>
 }

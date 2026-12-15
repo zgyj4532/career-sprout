@@ -20,11 +20,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
 }
 
-.jobs-rows > li {
-  border-bottom: 1px solid var(--line);
+.jobs-rows > li + li {
+  border-top: 1px solid var(--line);
 }
 
 .campus .jobs-page .jobs-row {
@@ -33,19 +34,21 @@
   align-items: center;
   gap: 8px 20px;
   width: 100%;
-  padding: 14px 12px;
+  padding: 12px 14px;
   text-align: start;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--tone-radius-md, 10px);
   background: transparent;
+  box-shadow: none;
 }
 
 .campus .jobs-page .jobs-row:hover:not(:disabled) {
-  background: var(--card);
+  background: var(--subtle);
 }
 
 .campus .jobs-page .jobs-row:focus-visible {
-  outline-offset: -3px;
+  outline: none;
+  box-shadow: var(--tone-shadow-focus);
 }
 
 .jobs-row-main {
@@ -56,17 +59,23 @@
 .jobs-row-main > span,
 .jobs-row-status {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .jobs-row-arrow {
-  color: var(--accent);
+  color: var(--faint);
+}
+
+.campus .jobs-page .jobs-row:hover:not(:disabled) .jobs-row-arrow {
+  color: var(--ink);
 }
 
 .jobs-page .jobs-empty-state {
   margin: 0;
-  padding: 20px 12px;
-  border-block: 1px solid var(--line);
+  padding: 20px 16px;
+  border-radius: var(--tone-radius-md, 10px);
+  background: var(--subtle);
+  border: 0;
   text-align: start;
 }
 
@@ -76,6 +85,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 .jobs-page .jobs-back {
@@ -100,7 +110,7 @@
   }
 
   .jobs-page .jobs-board-bar {
-    gap: 4px 12px;
+    gap: 6px 12px;
   }
 
   .jobs-page .jobs-board-bar > .campus-actions,

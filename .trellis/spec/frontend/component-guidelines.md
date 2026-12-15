@@ -20,7 +20,11 @@ An absent optional object may be `null`, not merely `undefined`: check it before
 
 ## Presentation
 
-Use existing `campus-*` classes and CSS variables; do not introduce a second design system. Preserve the warm light surface and readable dark text. Unknown scores/skills are unknown, never fabricated zeroes. Expand sources and technical diagnostics on demand rather than making novice users read them before acting. Disabled controls and failures need a concrete next action. Verify 390px and desktop actual browser surfaces; use keyboard-accessible native controls and visible labels.
+Campus UI aligns to Tone UI v12.0 (`TN-BRAND-111`, `sand × forest`) via pure CSS cascade layers (`styles/tone-tokens.css` -> `styles/tone-core.css` -> `styles/tone-theme-forest.css` imported in `base.css`), preserving `VITE_APP_PROFILE=campus-local` plain-CSS build isolation without Tailwind or Radix UI dependencies. Keep existing `campus-*` semantic classes bridged to `--tone-*` tokens (90% Radix Sand `#f7f7f5` canvas / `#ffffff` surface / `#f2f2ef` subtle wells, 9% Pure Ink `#1a1a17` text & primary actions, 1% OKLCH Forest `#1a7e64` green sprout brand badge & active indicators; `.campus-practice` uses `dark` + `data-theme="dark"` Warm Obsidian `#111110` / `#191918`). Avoid nested bordered boxes inside `.campus-card` / `.campus-panel` (use borderless `--subtle` tonal fills).
+
+> **Warning**: `.tone-app button` in `tone-core.css` (`@layer tone.base`) sets `white-space: nowrap`. Unlayered `.campus button, .campus .button` must retain `white-space: normal` so multi-word mobile buttons and `Slogan.jsx` (`.campus-slogan-toggle`) wrap at `390px` instead of clipping under `.campus { overflow-x: clip }`. Also keep `.campus h1/h2/h3/p:not(.eb-sheet *)` and `.campus .eb-sheet { color-scheme: light }` so A4 `EditorialBuilderSheet` previews stay isolated from shell typography and dark themes.
+
+Unknown scores/skills are unknown, never fabricated zeroes. Expand sources and technical diagnostics on demand rather than making novice users read them before acting. Disabled controls and failures need a concrete next action. Verify 390px and desktop actual browser surfaces; use keyboard-accessible native controls and visible labels.
 
 ## Interview and discovery results
 
