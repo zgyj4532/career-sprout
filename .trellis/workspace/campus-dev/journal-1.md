@@ -221,3 +221,25 @@ Completed reachable import, screenshot jobs, resume safety and novice recovery w
 ### Next Steps
 
 - 待 PR 合并后按 11-12-wsl-image-server-release 流程发布新版四镜像至 zgyjserver，并安排真人/真机与生产正式账号闭环验收
+
+
+## Session 8: Tone UI v12 校园界面重构收口与生产发布准备
+<!-- trellis-session: v=2 fp=dd42b765527e0f46 -->
+
+**Date**: 2026-12-21
+**Task**: Tone UI v12 校园界面重构收口与生产发布准备
+**Branch**: `feat/tone-ui-campus-release-closeout`
+
+### Summary
+
+完成 Tone UI v12.0 校园视觉体系重构与历史 Trellis 任务归档，对齐 campusIsolation 关闭旁路失败关闭断言，并同步镜像发布文档准备生产部署。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `cd93062f` | chore(release): 收口 Tone UI v12 视觉重构、归档历史任务并对齐隔离测试断言 |
+
+### Status
+
+[OK] **Completed**
