@@ -1,0 +1,2 @@
+{"file": ".trellis/spec/project/campus-phase1/verification.md", "reason": "验收只记录实际 HTTP 和健康检查，不把未跑的登录记为通过"}
+{"file": ".trellis/tasks/11-12-wsl-image-server-release/research/current-images.md", "reason": "核对发布证据是否覆盖本次镜像和上一版回滚点"}

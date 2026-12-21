@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>新版 · 职芽 CareerSprout (Tone UI v12.0 TN-BRAND-111)</title>
+  <link rel="stylesheet" href="./vendor/tone-tokens.css" />
+  <link rel="stylesheet" href="./vendor/tone.css" />
+  <link rel="stylesheet" href="./vendor/tone-theme-forest.css" />
+  <style>
+
+    /* Zero hardcoded #hex or rgb() below — 100% semantic Tone UI tokens */
+    body.tone-app {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--tone-bg);
+      color: var(--tone-ink);
+      font-family: var(--tone-font-sans);
+    }
+
+    [data-scene-panel][hidden] { display: none !important; }
+
+    /* Coarse-pointer / WCAG 44px comfortable control target */
+    .cs-touch { min-height: 44px; }
+
+    /* 1% functional sprout mark */
+    .cs-sprout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--tone-radius-pill);
+      background-color: var(--tone-accent-solid);
+      flex-shrink: 0;
+    }
+
+    /* Portal Header (Overlay-only Pure CSS Glass: .tone-glass-bar) */
+    .cs-portal-bar {
+      position: sticky;
+      top: 0;
+      z-index: var(--tone-z-header, 30);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--tone-border);
+    }
+
+    .cs-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--tone-ink);
+      font-weight: 600;
+      font-size: var(--tone-text-lg);
+      letter-spacing: var(--tone-tracking-heading);
+    }
+
+    .cs-brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--tone-radius-sm);
+      background-color: var(--tone-accent-solid);
+      color: var(--tone-ink-on-accent);
+    }
+
+    .cs-brand-sub {
+      color: var(--tone-ink-muted);
+      font-size: var(--tone-text-sm);
+      font-weight: 400;
+    }
+
+    .cs-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Portal Main */
+    .cs-portal-main {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .cs-hero {
+      display: grid;
+      gap: 10px;
+    }
+
+    .cs-brand-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--tone-text-sm);
+      font-weight: 500;
+      color: var(--tone-ink-secondary);
+    }
+
+    .cs-slogan-btn {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      font-family: var(--tone-font-display);
+      font-size: clamp(1.75rem, 3.2vw, 2.375rem);
+      font-weight: 600;
+      line-height: 1.24;
+      letter-spacing: var(--tone-tracking-display);
+      color: var(--tone-ink);
+      border-radius: var(--tone-radius-sm);
+    }
+
+    .cs-hero-lead {
+      margin: 0;
+      max-width: 60ch;
+      font-size: var(--tone-text-base);
+      color: var(--tone-ink-secondary);
+      line-height: 1.6;
+    }
+
+    /* Resume Continuation Card (Zero 5px harsh green left bar; clean elevation + 1% dot) */
+    .tone-card.cs-continue-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .cs-continue-info {
+      display: grid;
+      gap: 4px;
+    }
+
+    .cs-continue-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: var(--tone-text-base);
+      font-weight: 600;
+      color: var(--tone-ink);
+    }
+
+    .cs-continue-meta {
+      margin: 0;
+      font-size: var(--tone-text-sm);
+      color: var(--tone-ink-muted);
+    }
+
+    .cs-continue-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Tonal Disclosure (Zero border-in-border) */
+    .cs-example-well {
+      background-color: var(--tone-bg-subtle);
+      border-radius: var(--tone-radius-lg);
+      padding: 14px 18px;
+    }
+
+    .cs-example-well summary {
+      cursor: pointer;
+      font-size: var(--tone-text-sm);
+      font-weight: 500;
+      color: var(--tone-ink-secondary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cs-example-well summary::-webkit-details-marker { display: none; }
+
+    .cs-example-well p {
+      margin: 10px 0 0;
+      font-size: var(--tone-text-sm);
+      color: var(--tone-ink-muted);
+      line-height: 1.65;
+    }
+
+    /* 2x2 Capability Portal Cards */
+    .cs-portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .cs-nav-card {
+      padding: 22px 24px;
+      text-decoration: none;
+      display: grid;
+      gap: 14px;
+      transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 160ms ease;
+    }
+
+    .cs-nav-card:hover {
+      border-color: var(--tone-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .cs-nav-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cs-icon-well {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--tone-radius-md);
+      background-color: var(--tone-bg-subtle);
+      color: var(--tone-ink);
+    }
+
+    .cs-chevron {
+      color: var(--tone-ink-faint);
+      transition: color 150ms ease, transform 150ms ease;
+    }
+
+    .cs-nav-card:hover .cs-chevron {
+      color: var(--tone-ink);
+      transform: translateX(2px);
+    }
+
+    .cs-nav-card h2 {
+      margin: 0 0 4px;
+      font-size: var(--tone-text-lg);
+      font-weight: 600;
+      color: var(--tone-ink);
+    }
+
+    .cs-nav-card p {
+      margin: 0;
+      font-size: var(--tone-text-sm);
+      color: var(--tone-ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Workspace App Shell (Sidebar + Main) */
+    .cs-workspace-shell {
+      display: flex;
+      min-height: 100vh;
+      align-items: stretch;
+    }
+
+    .cs-sidebar {
+      width: 232px;
+      flex: 0 0 232px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      background-color: var(--tone-bg-sidebar);
+      border-right: 1px solid var(--tone-border);
+    }
+
+    .cs-sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 18px;
+    }
+
+    .cs-sidebar-nav {
+      display: grid;
+      gap: 4px;
+      align-content: start;
+      flex: 1;
+    }
+
+    .cs-rail-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: var(--tone-radius-md);
+      text-decoration: none;
+      font-size: var(--tone-text-caption);
+      font-weight: 400;
+      color: var(--tone-ink-secondary);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .cs-rail-link:hover {
+      background-color: var(--tone-bg-stage);
+      color: var(--tone-ink);
+    }
+
+    .cs-rail-link[aria-current="page"] {
+      background-color: var(--tone-bg-surface);
+      color: var(--tone-ink);
+      font-weight: 500;
+      box-shadow: var(--tone-shadow-xs);
+    }
+
+    .cs-rail-link[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 11px;
+      bottom: 11px;
+      width: 2.5px;
+      border-radius: var(--tone-radius-pill);
+      background-color: var(--tone-accent-solid);
+    }
+
+    .cs-sidebar-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--tone-border);
+      display: grid;
+      gap: 8px;
+    }
+
+    .cs-workspace-main {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 32px 64px;
+      width: min(1080px, 100%);
+      margin: 0 auto;
+    }
+
+    .cs-page-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .cs-page-top h1 {
+      margin: 0 0 4px;
+      font-size: var(--tone-text-2xl);
+      font-weight: 600;
+      letter-spacing: var(--tone-tracking-heading);
+    }
+
+    .cs-page-top p {
+      margin: 0;
+      font-size: var(--tone-text-sm);
+      color: var(--tone-ink-muted);
+    }
+
+    .cs-segmented-track {
+      background-color: var(--tone-bg-subtle);
+      padding: 3px;
+      border-radius: var(--tone-radius-pill);
+    }
+
+    .cs-resume-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 268px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .cs-editor-card {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .cs-field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .cs-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .cs-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+    }
+
+    .cs-label {
+      font-size: var(--tone-text-sm);
+      font-weight: 500;
+      color: var(--tone-ink-secondary);
+      white-space: nowrap;
+    }
+
+    .cs-hint {
+      font-size: var(--tone-text-xs);
+      color: var(--tone-ink-muted);
+    }
+
+    .cs-control {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--tone-radius-md);
+      border: 1px solid var(--tone-border-strong, var(--tone-border));
+      background-color: var(--tone-bg-input);
+      color: var(--tone-ink);
+      font: inherit;
+      font-size: var(--tone-text-caption);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .cs-control:focus-visible,
+    .cs-textarea:focus-visible {
+      outline: none;
+      border-color: var(--tone-accent);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    .cs-textarea {
+      width: 100%;
+      min-height: 156px;
+      padding: 12px 14px;
+      border-radius: var(--tone-radius-md);
+      border: 1px solid var(--tone-border-strong, var(--tone-border));
+      background-color: var(--tone-bg-input);
+      color: var(--tone-ink);
+      font: inherit;
+      font-size: var(--tone-text-caption);
+      line-height: 1.68;
+      resize: vertical;
+    }
+
+    /* Space Over Nested Borders: borderless tonal AI workbench inside .tone-card */
+    .cs-ai-studio {
+      background-color: var(--tone-bg-subtle);
+      border-radius: var(--tone-radius-md);
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .cs-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cs-mode-pill {
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: var(--tone-radius-pill);
+      border: 0;
+      background-color: var(--tone-bg-surface);
+      color: var(--tone-ink-secondary);
+      font-family: inherit;
+      font-size: var(--tone-text-xs);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cs-mode-pill[aria-pressed="true"] {
+      background-color: var(--tone-primary);
+      color: var(--tone-ink-on-primary);
+    }
+
+    .cs-diff-preview {
+      background-color: var(--tone-bg-surface);
+      border-radius: var(--tone-radius-sm);
+      padding: 12px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .cs-diff-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: var(--tone-text-xs);
+      color: var(--tone-ink-muted);
+    }
+
+    .cs-diff-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--tone-accent-ink);
+      font-weight: 500;
+    }
+
+    .cs-editor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+
+    /* Saved Versions Rail (Zero nested borders on items) */
+    .cs-versions-card {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .cs-version-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .cs-version-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px 8px 12px;
+      border: 0;
+      border-radius: var(--tone-radius-md);
+      background-color: transparent;
+      color: var(--tone-ink-secondary);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      position: relative;
+    }
+
+    .cs-version-btn:hover {
+      background-color: var(--tone-bg-subtle);
+      color: var(--tone-ink);
+    }
+
+    .cs-version-btn.is-active {
+      background-color: var(--tone-bg-selected);
+      color: var(--tone-ink);
+      font-weight: 500;
+    }
+
+    .cs-version-btn.is-active::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 10px;
+      bottom: 10px;
+      width: 2.5px;
+      border-radius: var(--tone-radius-pill);
+      background-color: var(--tone-accent-solid);
+    }
+
+    .cs-version-time {
+      font-size: var(--tone-text-xs);
+      color: var(--tone-ink-muted);
+    }
+
+    /* Focus Interview Room (Warm Obsidian Dark Polarity) */
+    .cs-focus-room {
+      min-height: 100vh;
+      background-color: var(--tone-bg);
+      color: var(--tone-ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cs-focus-main {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .cs-progress-head {
+      display: grid;
+      gap: 8px;
+    }
+
+    .cs-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--tone-text-sm);
+      color: var(--tone-ink-secondary);
+    }
+
+    .cs-progress-track {
+      height: 4px;
+      border-radius: var(--tone-radius-pill);
+      background-color: var(--tone-bg-elevated);
+      overflow: hidden;
+    }
+
+    .cs-progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: var(--tone-radius-pill);
+      background-color: var(--tone-accent-solid);
+    }
+
+    .cs-focus-grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .cs-voice-stage {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .cs-acoustic-well {
+      aspect-ratio: 16 / 10;
+      border-radius: var(--tone-radius-md);
+      background-color: var(--tone-bg-subtle);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cs-rec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: var(--tone-radius-pill);
+      background-color: var(--tone-accent-soft);
+      color: var(--tone-accent-ink);
+      font-size: var(--tone-text-xs);
+      font-weight: 500;
+    }
+
+    .cs-wave-bars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 54px;
+    }
+
+    .cs-wave-bars span {
+      width: 3px;
+      border-radius: var(--tone-radius-pill);
+      background-color: var(--tone-accent-ink);
+    }
+
+    .cs-question-stage {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .cs-question-title {
+      margin: 6px 0 0;
+      font-family: var(--tone-font-display);
+      font-size: var(--tone-text-xl);
+      font-weight: 600;
+      line-height: 1.42;
+      color: var(--tone-ink);
+    }
+
+    /* Responsive Mobile Bottom Glass Dock */
+    @media (max-width: 860px) {
+      .cs-resume-layout,
+      .cs-focus-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .cs-portal-bar { padding: 10px 16px; }
+      .cs-portal-main { padding: 24px 16px 48px; }
+      .cs-portal-grid,
+      .cs-field-grid { grid-template-columns: 1fr; }
+      .cs-workspace-shell { flex-direction: column; }
+      .cs-sidebar {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: auto;
+        flex: none;
+        flex-direction: row;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+        border-right: 0;
+        border-top: 1px solid var(--tone-border);
+        background-color: var(--tone-glass-bar-bg, var(--tone-bg-popover));
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        z-index: var(--tone-z-dock, 40);
+      }
+      .cs-sidebar-header,
+      .cs-sidebar-footer { display: none; }
+      .cs-sidebar-nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        width: 100%;
+      }
+      .cs-rail-link {
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        min-height: 48px;
+        padding: 4px;
+        font-size: var(--tone-text-xs);
+      }
+      .cs-rail-link[aria-current="page"] {
+        background-color: var(--tone-bg-selected);
+        color: var(--tone-accent-ink);
+        box-shadow: none;
+      }
+      .cs-rail-link[aria-current="page"]::before { display: none; }
+      .cs-segmented-track {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .cs-segmented-track .tone-segmented-item {
+        padding: 0 4px;
+        font-size: var(--tone-text-xs);
+      }
+      .cs-workspace-main { padding: 20px 16px 96px; }
+    }
+  </style>
+</head>
+<body class="tone-app">
+  <!-- SCENE 1: PORTAL HOMEPAGE -->
+  <div data-scene-panel="home">
+    <header class="cs-portal-bar tone-glass-bar">
+      <a class="cs-brand" href="#home">
+        <span class="cs-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M12 10C12 6 15.5 3.5 20 4c.5 4.5-2 8-8 6Z"/><path d="M12 13C12 9.5 8.8 7.5 5 8c-.4 3.8 1.8 6.8 7 5Z"/></svg>
+        </span>
+        <span>职芽</span>
+        <span class="cs-brand-sub">CareerSprout</span>
+      </a>
+      <div class="cs-bar-actions">
+        <span class="tone-badge" data-tone="neutral">本地开发身份</span>
+        <a class="tone-btn cs-touch" data-variant="ghost" href="#history" style="background: transparent; color: var(--tone-ink-secondary); box-shadow: none;">历史档案</a>
+        <button class="tone-btn cs-touch" data-variant="secondary" type="button" style="background: var(--tone-bg-surface); color: var(--tone-ink); border-color: var(--tone-border);">林知夏 · 大二</button>
+      </div>
+    </header>
+
+    <main class="cs-portal-main">
+      <section class="cs-hero">
+        <div class="cs-brand-line">
+          <span class="cs-sprout-dot" aria-hidden="true"></span>
+          <span>面向大学生的职业成长工作台</span>
+        </div>
+        <h1 style="margin: 0;">
+          <button class="cs-slogan-btn tone-focus" type="button" id="slogan-toggle">从现在开始，让每一次练习长成未来。</button>
+        </h1>
+        <p class="cs-hero-lead">从已有的材料或感兴趣的事开始，不必先填完整份档案。</p>
+      </section>
+
+      <section class="tone-card cs-continue-card" aria-label="接着上次的进度">
+        <div class="cs-continue-info">
+          <h2 class="cs-continue-title">
+            <span class="cs-sprout-dot" aria-hidden="true"></span>
+            <span>接着上次的进度</span>
+          </h2>
+          <p class="cs-continue-meta">上次保存于 14 分钟前 · 校园产品实习简历（春招版）</p>
+        </div>
+        <div class="cs-continue-actions">
+          <a class="tone-btn cs-touch" data-variant="primary" href="#resume">继续整理简历</a>
+          <a class="tone-btn cs-touch" data-variant="secondary" href="#discovery" style="background: var(--tone-bg-subtle); color: var(--tone-ink); border-color: var(--tone-border);">没简历，先聊感兴趣的事</a>
+        </div>
+      </section>
+
+      <details class="cs-example-well" open>
+        <summary>
+          <span>没有想法？看看怎样平实描述一次经历</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>示例（非你的个人资料）：在一次课程小组任务中，我负责整理访谈记录，把重复的问题归类，并向组员说明发现。写出你实际做的事即可，不必添加没有发生的成果。</p>
+      </details>
+
+      <nav class="cs-portal-grid" aria-label="可以做的事">
+        <a class="tone-card cs-nav-card" href="#profile">
+          <div class="cs-nav-card-top">
+            <span class="cs-icon-well" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 6l9 4-9 4-9-4Z"/><path d="M7 12v4.5c0 1.6 2.2 2.8 5 2.8s5-1.2 5-2.8V12"/><path d="M21 10v5"/></svg>
+            </span>
+            <svg class="cs-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+          <div>
+            <h2>了解自己</h2>
+            <p>从课程、社团与真实技能开始，摘要经确认后再保存。</p>
+          </div>
+        </a>
+
+        <a class="tone-card cs-nav-card" href="#jd">
+          <div class="cs-nav-card-top">
+            <span class="cs-icon-well" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
+            </span>
+            <svg class="cs-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+          <div>
+            <h2>找个方向</h2>
+            <p>录入岗位或上传截图，看清能力差距与下一步准备重点。</p>
+          </div>
+        </a>
+
+        <a class="tone-card cs-nav-card" href="#resume">
+          <div class="cs-nav-card-top">
+            <span class="cs-icon-well" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>
+            </span>
+            <svg class="cs-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+          <div>
+            <h2>做简历</h2>
+            <p>讲述真实经历，逐条核对润色建议，保存多版本并导出中文 A4 PDF。</p>
+          </div>
+        </a>
+
+        <a class="tone-card cs-nav-card" href="#interview">
+          <div class="cs-nav-card-top">
+            <span class="cs-icon-well" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v3.5M8.5 21h7"/></svg>
+            </span>
+            <svg class="cs-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+          <div>
+            <h2>练面试</h2>
+            <p>复用简历与准备单，语音与文字共用编辑区，确认后再推进。</p>
+          </div>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <!-- SCENE 2: RESUME & AI POLISH WORKSPACE -->
+  <div class="cs-workspace-shell" data-scene-panel="resume" hidden>
+    <aside class="cs-sidebar">
+      <div class="cs-sidebar-header">
+        <a class="cs-brand" href="#home" style="font-size: var(--tone-text-base);">
+          <span class="cs-brand-mark" style="width: 24px; height: 24px;" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M12 10C12 6 15.5 3.5 20 4c.5 4.5-2 8-8 6Z"/><path d="M12 13C12 9.5 8.8 7.5 5 8c-.4 3.8 1.8 6.8 7 5Z"/></svg>
+          </span>
+          <span>职芽</span>
+        </a>
+        <a href="#home" style="font-size: var(--tone-text-xs); color: var(--tone-ink-muted); text-decoration: none;">回首页</a>
+      </div>
+
+      <nav class="cs-sidebar-nav" aria-label="主导航">
+        <a class="cs-rail-link" href="#profile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M3 10 12 6l9 4-9 4-9-4Z"/><path d="M7 12v4.5c0 1.6 2.2 2.8 5 2.8s5-1.2 5-2.8V12"/></svg>
+          <span>了解自己</span>
+        </a>
+        <a class="cs-rail-link" href="#jd">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
+          <span>找个方向</span>
+        </a>
+        <a class="cs-rail-link" aria-current="page" href="#resume">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>
+          <span>做简历</span>
+        </a>
+        <a class="cs-rail-link" href="#interview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5"/></svg>
+          <span>练面试</span>
+        </a>
+      </nav>
+
+      <div class="cs-sidebar-footer">
+        <a class="cs-rail-link" href="#history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>历史档案</span>
+        </a>
+        <div style="padding: 4px 10px; font-size: var(--tone-text-xs); color: var(--tone-ink-muted);">林知夏 · 本地开发身份</div>
+      </div>
+    </aside>
+
+    <main class="cs-workspace-main">
+      <header class="cs-page-top">
+        <div>
+          <h1>做简历</h1>
+          <p>把真实做过的事写清楚；AI 润色建议需经你核对采纳后才会写入正文。</p>
+        </div>
+        <div class="tone-segmented cs-segmented-track" role="radiogroup" aria-label="简历视图">
+          <button type="button" class="tone-segmented-item tone-glass-pill-active" role="radio" aria-checked="true" data-state="active" style="background: var(--tone-bg-surface); color: var(--tone-ink); box-shadow: var(--tone-shadow-xs);">编辑简历</button>
+          <button type="button" class="tone-segmented-item" role="radio" aria-checked="false">导入简历</button>
+          <button type="button" class="tone-segmented-item" role="radio" aria-checked="false">已保存版本</button>
+          <button type="button" class="tone-segmented-item" role="radio" aria-checked="false">模板与范例</button>
+        </div>
+      </header>
+
+      <div class="cs-resume-layout">
+        <section class="tone-card cs-editor-card" aria-label="编辑简历">
+          <div class="cs-field-grid">
+            <div class="cs-field">
+              <label class="cs-label" for="tone-title">简历标题</label>
+              <input id="tone-title" class="cs-control" value="校园产品实习简历（春招版）" />
+            </div>
+            <div class="cs-field">
+              <label class="cs-label" for="tone-role">目标岗位</label>
+              <input id="tone-role" class="cs-control" value="AI 产品经理实习生 · 教育工具方向" />
+            </div>
+          </div>
+
+          <div class="cs-field">
+            <div class="cs-field-head">
+              <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+                <label class="cs-label" for="tone-body">简历正文</label>
+                <span class="cs-hint">支持分段编辑与真实经历核对</span>
+              </div>
+              <button type="button" class="tone-btn" data-variant="ghost" style="min-height: 30px; padding: 0 10px; background: var(--tone-bg-subtle); color: var(--tone-ink-secondary); box-shadow: none; font-size: var(--tone-text-xs);">使用示例</button>
+            </div>
+            <textarea id="tone-body" class="cs-textarea">【校园项目】课程学习互助小程序需求调研（2026.03 - 2026.06）
+- 负责收集 36 位大一新生的选课与复习痛点访谈，整理高频问题清单并归类为 4 个核心场景。
+- 协助绘制低保真原型并跟进两轮可用性走查，将首次查找资料步骤从 5 步缩短至 3 步。</textarea>
+          </div>
+
+          <!-- Borderless Tonal AI Workbench (Space Over Nested Borders) -->
+          <div class="cs-ai-studio" aria-label="AI 润色与检查">
+            <div class="cs-field-head">
+              <span style="font-size: var(--tone-text-sm); font-weight: 600; color: var(--tone-ink); white-space: nowrap;">AI 润色与检查</span>
+              <span class="cs-hint">结合岗位 JD 提炼最多 3 条匹配成果，保留真实数据</span>
+            </div>
+            <div class="cs-chip-row">
+              <button type="button" class="cs-mode-pill" aria-pressed="false">综合润色</button>
+              <button type="button" class="cs-mode-pill" aria-pressed="true">STAR 核心成果(3条)</button>
+              <button type="button" class="cs-mode-pill" aria-pressed="false">项目栏精简(2行)</button>
+              <button type="button" class="cs-mode-pill" aria-pressed="false">HR 挑刺与删空话</button>
+            </div>
+            <div class="cs-diff-preview">
+              <div class="cs-diff-meta">
+                <span class="cs-diff-status">
+                  <span class="cs-sprout-dot" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                  <span>待确认建议 · 不会自动覆盖原文</span>
+                </span>
+                <span class="tone-tabular">保留 2 处真实量化指标</span>
+              </div>
+              <p style="margin: 0; font-size: var(--tone-text-sm); color: var(--tone-ink); line-height: 1.62;">• 主导 36 名新生学习痛点深访（S/T），归纳 4 类高频场景并推动两轮原型走查（A），使资料检索路径由 5 步精简至 3 步（R）。</p>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="tone-btn" data-variant="primary" style="min-height: 34px; padding: 0 14px;">采纳替换</button>
+                <button type="button" class="tone-btn" data-variant="secondary" style="min-height: 34px; padding: 0 12px; background: var(--tone-bg-subtle); color: var(--tone-ink-secondary); box-shadow: none;">保留原文</button>
+              </div>
+            </div>
+          </div>
+
+          <footer class="cs-editor-footer">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="tone-btn cs-touch" data-variant="primary">保存简历</button>
+              <button type="button" class="tone-btn cs-touch" data-variant="secondary" style="background: var(--tone-bg-subtle); color: var(--tone-ink); border-color: var(--tone-border);">导出 PDF</button>
+            </div>
+            <span class="cs-hint tone-tabular">共 142 字 · 已与本地草稿同步</span>
+          </footer>
+        </section>
+
+        <aside class="tone-card cs-versions-card" aria-label="已保存版本">
+          <div class="cs-field-head">
+            <span style="font-size: var(--tone-text-base); font-weight: 600;">已保存版本</span>
+            <span class="tone-badge tone-tabular" data-tone="neutral">3</span>
+          </div>
+          <ul class="cs-version-list">
+            <li>
+              <button type="button" class="cs-version-btn is-active">
+                <span>校园产品实习简历（春招版）</span>
+                <span class="cs-version-time tone-tabular">今天 13:42 更新</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="cs-version-btn">
+                <span>用户研究助教申请稿</span>
+                <span class="cs-version-time tone-tabular">12 月 11 日</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="cs-version-btn">
+                <span>大二综合基础简历 v1</span>
+                <span class="cs-version-time tone-tabular">11 月 28 日</span>
+              </button>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- SCENE 3: MOCK INTERVIEW FOCUS ROOM (WARM OBSIDIAN DARK POLARITY) -->
+  <div class="cs-focus-room dark" data-theme="dark" data-scene-panel="interview" hidden>
+    <header class="cs-portal-bar tone-glass-bar">
+      <div class="cs-brand">
+        <span class="cs-sprout-dot" aria-hidden="true"></span>
+        <span>模拟面试间</span>
+        <span class="cs-brand-sub">AI 产品经理实习生 · 综合练习</span>
+      </div>
+      <a class="tone-btn" data-variant="secondary" href="#exit" style="min-height: 36px; background: var(--tone-bg-elevated); color: var(--tone-ink); border-color: var(--tone-border);">退出练习</a>
+    </header>
+
+    <main class="cs-focus-main">
+      <div class="cs-progress-head">
+        <div class="cs-progress-row">
+          <span>基于《校园产品实习简历（春招版）》真实经历追问</span>
+          <span class="tone-tabular" style="font-weight: 500; color: var(--tone-ink);">第 2 / 4 题</span>
+        </div>
+        <div class="cs-progress-track" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+          <div class="cs-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="cs-focus-grid">
+        <section class="tone-card cs-voice-stage" aria-label="语音采集状态">
+          <div class="cs-acoustic-well">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span class="cs-rec-pill tone-tabular">
+                <span class="cs-sprout-dot" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                <span>正在录音 01:18</span>
+              </span>
+              <span style="font-size: var(--tone-text-xs); color: var(--tone-ink-muted);">纯语音与文字模式</span>
+            </div>
+
+            <div class="cs-wave-bars" aria-hidden="true">
+              <span style="height: 14px;"></span>
+              <span style="height: 26px;"></span>
+              <span style="height: 40px;"></span>
+              <span style="height: 22px;"></span>
+              <span style="height: 48px;"></span>
+              <span style="height: 34px;"></span>
+              <span style="height: 18px;"></span>
+              <span style="height: 42px;"></span>
+              <span style="height: 28px;"></span>
+              <span style="height: 16px;"></span>
+              <span style="height: 36px;"></span>
+              <span style="height: 20px;"></span>
+            </div>
+
+            <p style="margin: 0; font-size: var(--tone-text-xs); color: var(--tone-ink-muted);">摄像头默认关闭，转写文字会自动同步至右侧编辑框。</p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="tone-btn cs-touch" data-variant="secondary" style="background: var(--tone-bg-elevated); color: var(--tone-ink); border-color: var(--tone-border);">重播题目语音</button>
+            <button type="button" class="tone-btn cs-touch" data-variant="secondary" style="background: var(--tone-bg-elevated); color: var(--tone-ink); border-color: var(--tone-border);">停止并转写</button>
+          </div>
+        </section>
+
+        <section class="tone-card cs-question-stage" aria-label="当前题目与回答编辑">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="tone-badge tone-tabular" data-tone="neutral">第 2 题</span>
+              <span style="font-size: var(--tone-text-xs); color: var(--tone-accent-ink); font-weight: 500;">项目深挖 · 需求优先级判断</span>
+            </div>
+            <h2 class="cs-question-title">在 36 位新生选课痛点访谈中，你是如何判断哪些问题值得优先放进原型改版的？</h2>
+          </div>
+
+          <div class="cs-field">
+            <div class="cs-field-head">
+              <label class="cs-label" for="tone-answer">你的回答（语音转写与打字共用，确认后才提交）</label>
+              <span class="cs-hint tone-tabular">已转写 89 字</span>
+            </div>
+            <textarea id="tone-answer" class="cs-textarea" style="min-height: 132px;">我当时先把 36 份记录按出现频次和受阻程度做了二维归类，其中“跨院选课找不到往年大纲”出现了 21 次，且直接导致同学放弃选课，所以我们优先重做了资料检索入口……</textarea>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="tone-btn cs-touch" data-variant="primary">确认保存并下一题</button>
+              <button type="button" class="tone-btn cs-touch" data-variant="secondary" style="background: var(--tone-bg-elevated); color: var(--tone-ink); border-color: var(--tone-border);">清空重答</button>
+            </div>
+            <button type="button" class="tone-btn cs-touch" data-variant="ghost" style="background: transparent; color: var(--tone-danger-ink, var(--tone-danger)); box-shadow: none;">结束练习并查看反馈</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const phrases = ['从现在开始，让每一次练习长成未来。', '咱平时啊，在学校咱们就练起来'];
+    let alt = false;
+    document.getElementById('slogan-toggle')?.addEventListener('click', (e) => {
+      alt = !alt;
+      e.currentTarget.textContent = phrases[Number(alt)];
+    });
+
+    function applyScene() {
+      const params = new URLSearchParams(window.location.search);
+      const scene = params.get('scene') || 'home';
+      const dark = params.get('theme') === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.querySelectorAll('[data-scene-panel]').forEach((el) => {
+        el.hidden = el.getAttribute('data-scene-panel') !== scene;
+      });
+    }
+    window.addEventListener('popstate', applyScene);
+    applyScene();
+  </script>
+</body>
+</html>

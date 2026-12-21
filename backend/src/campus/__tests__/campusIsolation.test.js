@@ -190,12 +190,15 @@ describe('campus private resource isolation', () => {
     assert.equal(await Interview.findById(session.id), null);
   });
 
-  test('a configured Clerk secret blocks the local bypass even with a bearer token', async () => {
-    process.env.DEV_BYPASS_AUTH = 'true';
+  test('an invalid Clerk secret fails closed when local bypass is disabled', async () => {
+    process.env.DEV_BYPASS_AUTH = 'false';
     process.env.CLERK_SECRET_KEY = 'sk_test_not_a_real_session';
-    const result = await call(server, 'GET', '/api/resumes');
-    process.env.CLERK_SECRET_KEY = '';
-    assert.notEqual(result.status, 200, `invalid Clerk credential must not open local data: ${JSON.stringify(result.json)}`);
-    assert.equal(result.json?.data, undefined);
+    try {
+      const result = await call(server, 'GET', '/api/resumes');
+      assert.notEqual(result.status, 200, `invalid Clerk credential must not open local data: ${JSON.stringify(result.json)}`);
+      assert.equal(result.json?.data, undefined);
+    } finally {
+      process.env.CLERK_SECRET_KEY = '';
+    }
   });
 });

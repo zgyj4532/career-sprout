@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>职芽 CareerSprout · 旧版 vs 新版 (Tone UI v12.0) 视觉对比</title>
+  <link rel="stylesheet" href="./vendor/tone-tokens.css" />
+  <link rel="stylesheet" href="./vendor/tone.css" />
+  <style>
+    :root {
+      --bench-bg: #141413;
+      --bench-surface: #1d1d1b;
+      --bench-border: #2c2c28;
+      --bench-ink: #f0f0ec;
+      --bench-muted: #a6a49c;
+      --bench-old: #c28b3b;
+      --bench-new: #1fd8a4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bench-bg);
+      color: var(--bench-ink);
+      font-family: var(--tone-font-sans, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      background-color: var(--bench-surface);
+      border-bottom: 1px solid var(--bench-border);
+      flex-wrap: wrap;
+    }
+
+    .bench-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .bench-tag {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(31, 216, 164, 0.14);
+      color: var(--bench-new);
+    }
+
+    .bench-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #111110;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--bench-border);
+      flex-wrap: wrap;
+    }
+
+    .bench-tab {
+      border: 0;
+      background: transparent;
+      color: var(--bench-muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .bench-tab[aria-selected="true"] {
+      background: #f0f0ec;
+      color: #111110;
+    }
+
+    .bench-diff-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 10px 20px;
+      background: #171715;
+      border-bottom: 1px solid var(--bench-border);
+      font-size: 12.5px;
+      color: var(--bench-muted);
+    }
+
+    .bench-diff-col {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bench-pill-old,
+    .bench-pill-new {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .bench-pill-old {
+      background: rgba(194, 139, 59, 0.16);
+      color: #f2c278;
+    }
+
+    .bench-pill-new {
+      background: rgba(31, 216, 164, 0.16);
+      color: var(--bench-new);
+    }
+
+    .bench-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 16px 20px 20px;
+      min-height: 0;
+    }
+
+    .bench-pane {
+      display: flex;
+      flex-direction: column;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--bench-border);
+      background: #0d0d0c;
+      min-height: 880px;
+    }
+
+    .bench-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--bench-surface);
+      border-bottom: 1px solid var(--bench-border);
+      font-size: 12.5px;
+    }
+
+    .bench-iframe-wrap {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Render inner pages at true 1200px desktop width scaled cleanly into each half-pane */
+    .bench-iframe-wrap.is-desktop iframe {
+      width: 128%;
+      height: 128%;
+      border: 0;
+      transform: scale(0.78125);
+      transform-origin: 0 0;
+      display: block;
+    }
+
+    /* Render 390px mobile phones centered side-by-side */
+    .bench-stage.is-mobile .bench-pane {
+      background: #141413;
+      align-items: center;
+      padding-bottom: 20px;
+    }
+
+    .bench-stage.is-mobile .bench-pane-head {
+      width: 100%;
+    }
+
+    .bench-iframe-wrap.is-phone {
+      margin-top: 18px;
+      width: 390px;
+      height: 812px;
+      flex: none;
+      border-radius: 28px;
+      border: 6px solid #2b2b27;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .bench-iframe-wrap.is-phone iframe {
+      width: 378px;
+      height: 800px;
+      border: 0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="bench-bar">
+    <div class="bench-title">
+      <span>职芽 · CareerSprout 视觉重设计对比评审</span>
+      <span class="bench-tag">Tone UI v12.0 · TN-BRAND-111</span>
+    </div>
+    <div class="bench-tabs" role="tablist" aria-label="对比场景切换">
+      <button class="bench-tab" role="tab" data-scene="home" aria-selected="true">首页门户 (/)</button>
+      <button class="bench-tab" role="tab" data-scene="resume" aria-selected="false">做简历工作台 (/resume)</button>
+      <button class="bench-tab" role="tab" data-scene="interview" aria-selected="false">模拟面试沉浸间 (/interview/session)</button>
+      <button class="bench-tab" role="tab" data-scene="mobile" aria-selected="false">390px 移动端双机对比</button>
+    </div>
+  </header>
+
+  <section class="bench-diff-strip" aria-label="关键设计差异">
+    <div class="bench-diff-col">
+      <span class="bench-pill-old">旧版 · 当前 Campus UI</span>
+      <span id="diff-old">复古黄羊皮纸 (#f4efe6) + 圆点底纹 + 5px 粗绿边条 + 粒子浮尘与 110px 倾斜大水印</span>
+    </div>
+    <div class="bench-diff-col">
+      <span class="bench-pill-new">新版 · Tone UI v12.0 (sand × forest)</span>
+      <span id="diff-new">90% Radix Sand (#f7f7f5) 托纯白纸面 + 9% 纯墨主按钮 (#1a1a17) + 1% OKLCH 森林绿点缀 (#1a7e64) · Apple G² 圆角</span>
+    </div>
+  </section>
+
+  <main class="bench-stage" id="bench-stage">
+    <section class="bench-pane" aria-label="旧版界面">
+      <div class="bench-pane-head">
+        <strong>左：旧版（当前 frontend/src/campus 真实样式）</strong>
+        <span style="color: var(--bench-muted);" id="meta-old">1200px Desktop · #f4efe6 / #0f6e56</span>
+      </div>
+      <div class="bench-iframe-wrap is-desktop" id="wrap-old">
+        <iframe id="frame-old" src="./old-campus.html?scene=home" title="旧版职芽界面"></iframe>
+      </div>
+    </section>
+
+    <section class="bench-pane" aria-label="新版 Tone UI 界面">
+      <div class="bench-pane-head">
+        <strong>右：新版（Tone UI v12.0 · Radix Sand × Pure Ink × Forest）</strong>
+        <span style="color: var(--bench-new);" id="meta-new">1200px Desktop · #f7f7f5 / #1a1a17 / 1% #1a7e64</span>
+      </div>
+      <div class="bench-iframe-wrap is-desktop" id="wrap-new">
+        <iframe id="frame-new" src="./new-tone-ui.html?scene=home" title="新版 Tone UI 职芽界面"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DIFFS = {
+      home: {
+        oldText: '黄调羊皮纸 (#f4efe6) + 平铺圆点 + 5px 粗绿左边框 + 绿胶囊按钮 + 粒子画布与 110px 倾斜水印',
+        newText: '90% Radix Sand (#f7f7f5) × 纯白卡片光学阴影 + 9% 纯墨主按钮 (#1a1a17) + 1% 职芽绿脉冲点 (#1a7e64) + 浮层玻璃顶栏',
+        oldMeta: '1200px Desktop · #f4efe6 / #fffaf3 / #0f6e56',
+        newMeta: '1200px Desktop · Tone UI Sand #f7f7f5 / Surface #ffffff / Forest #1a7e64',
+        innerScene: 'home',
+        mobile: false,
+      },
+      resume: {
+        oldText: '大面积绿底激活导航 + 四格粗框切换栏 + 卡片套边框润色框再套边框建议框（三重嵌套线框）+ 虚线小按钮',
+        newText: '静谧侧栏 (#f2f2ef + 2.5px 森林绿竖标) + 零轨道胶囊分段器 (.tone-segmented) + 无边框色调分层 AI 润色台（零嵌套边框）',
+        oldMeta: '1200px Desktop · 三重嵌套实线边框 (#d9d0c3)',
+        newMeta: '1200px Desktop · Space Over Nested Borders (TONE-007 / TONE-018)',
+        innerScene: 'resume',
+        mobile: false,
+      },
+      interview: {
+        oldText: '突变为冷蓝紫背景 (#0b1220) + 天蓝/靛紫渐变条 (#0ea5e9/#6366f1) + 全大写英文眉标 + 刺眼大红通栏结束按钮',
+        newText: '统一至 Tone UI 暖炭黑暗色 (#111110 → #191918 + 1px 顶部漫反射高光) + OKLCH 森林绿声波与进度 + 纯墨高对比主操作',
+        oldMeta: '1200px Focus Room · #0b1220 / #0ea5e9 (与主站色系割裂)',
+        newMeta: '1200px Focus Room · Warm Obsidian #111110 / #191918 / Forest #1fd8a4',
+        innerScene: 'interview',
+        mobile: false,
+      },
+      mobile: {
+        oldText: '390px 窄屏工作台：四格切换折成两行大绿块、三重嵌套线框挤压编辑宽度、底栏实线生硬分割',
+        newText: '390px 窄屏工作台：遵循 >=12px 字号底线与 44px 触控标准、单层色调卡片释放正文空间、底部 .tone-glass-bar 悬浮导航栏',
+        oldMeta: '390×800 Mobile · 做简历工作台',
+        newMeta: '390×800 Mobile · Tone UI Responsive + Bottom Glass Dock',
+        innerScene: 'resume',
+        mobile: true,
+      },
+    };
+
+    function selectScene(scene, push = false) {
+      const cfg = DIFFS[scene] || DIFFS.home;
+      document.querySelectorAll('.bench-tab').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.scene === scene));
+      });
+      document.getElementById('diff-old').textContent = cfg.oldText;
+      document.getElementById('diff-new').textContent = cfg.newText;
+      document.getElementById('meta-old').textContent = cfg.oldMeta;
+      document.getElementById('meta-new').textContent = cfg.newMeta;
+
+      const stage = document.getElementById('bench-stage');
+      const wrapOld = document.getElementById('wrap-old');
+      const wrapNew = document.getElementById('wrap-new');
+      stage.classList.toggle('is-mobile', cfg.mobile);
+      wrapOld.className = cfg.mobile ? 'bench-iframe-wrap is-phone' : 'bench-iframe-wrap is-desktop';
+      wrapNew.className = cfg.mobile ? 'bench-iframe-wrap is-phone' : 'bench-iframe-wrap is-desktop';
+
+      document.getElementById('frame-old').src = `./old-campus.html?scene=${cfg.innerScene}`;
+      document.getElementById('frame-new').src = `./new-tone-ui.html?scene=${cfg.innerScene}`;
+
+      if (push) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('scene', scene);
+        window.history.replaceState({}, '', url);
+      }
+    }
+
+    document.querySelectorAll('.bench-tab').forEach((btn) => {
+      btn.addEventListener('click', () => selectScene(btn.dataset.scene, true));
+    });
+
+    const initialScene = new URLSearchParams(window.location.search).get('scene') || 'home';
+    selectScene(initialScene, false);
+  </script>
+</body>
+</html>

@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 7
-- **Last Active**: 2026-12-12
+- **Total Sessions**: 8
+- **Last Active**: 2026-12-21
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~223 | Active |
+| `journal-1.md` | ~245 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 8 | 2026-12-21 | Tone UI v12 校园界面重构收口与生产发布准备 | `cd93062f` | `feat/tone-ui-campus-release-closeout` |
 | 7 | 2026-12-12 | 扫描版与混合型 PDF 简历离线渲染及百炼 OCR 逐页可恢复识别 | `aece1323` | `feat/scanned-pdf-resume-import` |
 | 6 | 2026-12-09 | 精简超50%废弃上游代码并集成高密度 Builder 单页 A4 技术简历模板 | `0ef01ae9`, `8f472441` | `feat/editorial-builder-resume-prune` |
 | 5 | 2026-11-24 | DeepSeek 迁移、百炼云端 OCR 与 7 场景简历润色升级 | `c5a74e5254a57c47093792d82f2d8d9f99b0889e` | `feat/deepseek-ocr-polish-upgrade` |

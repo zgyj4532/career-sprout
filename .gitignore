@@ -107,6 +107,9 @@ phase1-kit/
 
 # Local tools, private samples, and generated evidence
 /.omp/
+/career-sprout-live-auth.bundle.redacted.js
+/resume-zgyj4532.html
+/docs/evidence/phase1/doctor.json
 /data/Resume/
 /docs/evidence/phase1/runs/
 /docs/evidence/phase1/verify-phase1.json

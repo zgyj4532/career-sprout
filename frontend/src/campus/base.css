@@ -1,12 +1,30 @@
-/* Campus workflows use plain CSS; do not scan dormant Tailwind template sources. */
-:root { --background: #f4efe6; --foreground: #1c1915; }
+/* Campus workflows use plain CSS + Tone UI v12.0 layers; do not scan dormant Tailwind template sources. */
+@import './styles/tone-tokens.css';
+@import './styles/tone-core.css';
+@import './styles/tone-theme-forest.css';
+
+:root {
+  --background: var(--tone-bg, #f7f7f5);
+  --foreground: var(--tone-ink, #1a1a17);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
-body { margin: 0; color: var(--foreground); background: var(--background); font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; -webkit-font-smoothing: antialiased; }
+body {
+  margin: 0;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--tone-font-sans, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans CJK SC", "Microsoft YaHei UI", sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 button, input, textarea, select { font: inherit; }
 button { text-transform: none; }
 img, video, canvas { display: block; max-width: 100%; }
 svg { vertical-align: middle; }
 h1, h2, h3, h4, p { margin-top: 0; }
 fieldset { min-width: 0; }
-::selection { color: #f4fff9; background: #0f6e56; }
+::selection {
+  color: var(--tone-ink, #1a1a17);
+  background: var(--tone-selection-bg, rgba(26, 126, 100, 0.18));
+}

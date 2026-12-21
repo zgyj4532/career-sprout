@@ -13,16 +13,16 @@ function appPath(path) {
 
 const clerkAppearance = {
   variables: {
-    colorPrimary: '#0f6e56',
-    colorPrimaryForeground: '#f4fff9',
-    colorBackground: '#fffaf3',
-    colorForeground: '#1c1915',
-    colorMutedForeground: '#5f584e',
-    colorBorder: '#d9d0c3',
-    colorDanger: '#b42318',
+    colorPrimary: '#1a1a17',
+    colorPrimaryForeground: '#fdfdfc',
+    colorBackground: '#ffffff',
+    colorForeground: '#1a1a17',
+    colorMutedForeground: '#504f4a',
+    colorBorder: '#e6e6e1',
+    colorDanger: '#ce2d32',
     fontFamily: 'inherit',
     fontSize: '0.9375rem',
-    borderRadius: '0.75rem',
+    borderRadius: '0.625rem',
   },
   elements: {
     rootBox: 'campus-auth-clerk',

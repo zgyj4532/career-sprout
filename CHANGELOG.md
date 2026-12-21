@@ -21,6 +21,12 @@
 - The mobile Personal Profile opens Workspace Menu from a floating shortcut above the bottom navigation. Menu rows use the workspace’s shared colors and type scale.
 - The mobile home hides the duplicate brand and account banner and fits the four workspace shortcuts into a compact two-column grid. The mobile Profile overview has a visible heading again.
 
+## 2026-11-12 WSL image release to zgyjserver
+
+- Published campus images for `2ebd263b785676685d34fb073499520f21fc36b0` to `https://crayzamb.cloud/career-sprout`. Four containers are healthy, data volumes were kept, and a quiescent encrypted five-volume backup was taken first. The decryption key stayed local.
+- Public checks: `/career-sprout` returns 308; the app, login, register, hashed JS, and API health return 200; the protected profile API returns 401. Real Clerk sessions remain `NOT_RUN`.
+- Later campus image releases follow `.trellis/tasks/archive/2026-12/11-12-wsl-image-server-release`. The image archive name is `career-sprout-images-$TAG.tar`.
+
 ## 2026-11-04 Campus Docker packaging and production path
 
 - Added a separate campus-only Docker Compose package with dedicated authenticated MongoDB/Redis users (including a SAVE-only Redis backup account), runtime secret files, five persistent volumes, health checks, bounded per-container RAM and RAM+swap, and loopback-only frontend ingress. Existing local Compose data and legacy full-app deployment files remain untouched.

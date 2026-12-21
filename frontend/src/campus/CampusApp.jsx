@@ -1,7 +1,7 @@
 import { lazy, useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, createBrowserRouter, RouterProvider, useLocation, Link } from 'react-router-dom'
 import './campus.css'
-import Particles from './bits/Particles'
+import { SproutBrandMark } from './art/Decor'
 import { CORE_NAV } from './nav'
 import HomePage from './pages/HomePage'
 import RouteLoadingBoundary from './components/RouteLoadingBoundary'
@@ -98,8 +98,12 @@ function CampusShell() {
 
   if (room) {
     return (
-      <div className="campus campus-practice">
+      <div className="campus tone-app campus-practice dark" data-theme="dark">
         <header className="campus-room-bar">
+          <span className="campus-brand" aria-hidden="true">
+            <span className="campus-brand-mark"><SproutBrandMark /></span>
+            <span>职芽 <small>练习间</small></span>
+          </span>
           <Link to="/interview">退出练习</Link>
         </header>
         <main className="campus-room-main">
@@ -116,7 +120,7 @@ function CampusShell() {
   if (pathname === '/') {
     if (pendingSession || (status && !status.authenticated)) return <Navigate to="/login" replace />
     if (!status || error || loadingStage) return (
-      <main className="campus campus-auth">
+      <main className="campus tone-app campus-auth">
         <section className="campus-auth-card campus-form" aria-label="账号状态">
           <h1>正在进入职芽</h1>
           <RequestError error={error} onRetry={refresh} />
@@ -126,18 +130,12 @@ function CampusShell() {
       </main>
     )
     return (
-      <div className="campus campus-portal">
-        <div className="campus-portal-particles" aria-hidden="true">
-          <Particles
-            particleColors={['#136c53', '#8c7a6b', '#d9d0c3']}
-            particleCount={45}
-            speed={0.08}
-            moveParticlesOnHover
-            alphaParticles
-          />
-        </div>
+      <div className="campus tone-app campus-portal">
         <header className="campus-portal-header">
-          <Link className="campus-brand" to="/">职芽 <small>CareerSprout</small></Link>
+          <Link className="campus-brand" to="/">
+            <span className="campus-brand-mark" aria-hidden="true"><SproutBrandMark /></span>
+            <span>职芽 <small>CareerSprout</small></span>
+          </Link>
           <div className="campus-portal-actions">
             {note && <span className="campus-dev-note">{note}</span>}
             <Link className="campus-pill-link" to="/history">历史档案</Link>
@@ -152,11 +150,14 @@ function CampusShell() {
   }
 
   return (
-    <div className="campus campus-workspace">
+    <div className="campus tone-app campus-workspace">
       <aside className="campus-nav-container">
         <div className="campus-sidebar-top">
           <Link className="campus-brand-back" to="/">
-            <span className="campus-brand">职芽 <small>CareerSprout</small></span>
+            <span className="campus-brand">
+              <span className="campus-brand-mark" aria-hidden="true"><SproutBrandMark /></span>
+              <span>职芽 <small>CareerSprout</small></span>
+            </span>
             <span className="campus-back-badge">回首页</span>
           </Link>
         </div>
