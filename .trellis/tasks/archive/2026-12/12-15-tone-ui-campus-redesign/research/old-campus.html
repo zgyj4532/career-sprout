@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>旧版 · 职芽 CareerSprout (当前 Campus UI)</title>
+  <link rel="stylesheet" href="../../../../frontend/src/campus/base.css" />
+  <link rel="stylesheet" href="../../../../frontend/src/campus/campus.css" />
+  <link rel="stylesheet" href="../../../../frontend/src/campus/art/WorkspaceHeading.css" />
+  <link rel="stylesheet" href="../../../../frontend/src/campus/pages/ResumePage.css" />
+  <link rel="stylesheet" href="../../../../frontend/src/campus/pages/InterviewSessionPage.css" />
+  <style>
+    /* Two-column resume workspace layout from current ResumePage + campus.css */
+    .demo-resume-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 16px;
+      margin-top: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .demo-resume-grid { grid-template-columns: 1fr; }
+    }
+    [data-scene-panel][hidden] { display: none !important; }
+    /* Subtle simulated particles matching Particles.jsx (#136c53, #8c7a6b, #d9d0c3) */
+    .demo-particles-dots {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 14% 18%, rgba(19, 108, 83, 0.24) 2.5px, transparent 3px),
+        radial-gradient(circle at 82% 14%, rgba(140, 122, 107, 0.26) 3px, transparent 3.5px),
+        radial-gradient(circle at 68% 36%, rgba(19, 108, 83, 0.2) 2px, transparent 2.5px),
+        radial-gradient(circle at 26% 52%, rgba(140, 122, 107, 0.22) 2.5px, transparent 3px),
+        radial-gradient(circle at 88% 68%, rgba(19, 108, 83, 0.22) 3px, transparent 3.5px),
+        radial-gradient(circle at 10% 78%, rgba(217, 208, 195, 0.65) 3px, transparent 3.5px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- SCENE 1: PORTAL HOMEPAGE -->
+  <div class="campus campus-portal" data-scene-panel="home">
+    <div class="campus-portal-particles" aria-hidden="true">
+      <div class="demo-particles-dots"></div>
+    </div>
+    <header class="campus-portal-header">
+      <a class="campus-brand" href="#home">职芽 <small>CareerSprout</small></a>
+      <div class="campus-portal-actions">
+        <span class="campus-dev-note">本地开发身份，只在本机有效。</span>
+        <a class="campus-pill-link" href="#history">历史档案</a>
+        <nav class="campus-session-nav" aria-label="账号">
+          <span>林知夏（大二）</span>
+          <a class="campus-pill-link" href="#account">账号设置</a>
+        </nav>
+      </div>
+    </header>
+    <main class="campus-portal-main">
+      <section class="campus-hero-text">
+        <p class="campus-kicker">职芽 · CareerSprout</p>
+        <div>
+          <h1 class="campus-slogan-heading">
+            <button class="campus-slogan-toggle" type="button">
+              <span class="campus-slogan-display">从现在开始，让每一次练习长成未来。</span>
+            </button>
+          </h1>
+        </div>
+        <p>从已有的材料或感兴趣的事开始，不必先填完整份档案。</p>
+
+        <div class="campus-next-step campus-card">
+          <h2>接着上次的进度</h2>
+          <a class="button primary" href="#resume">继续整理：校园产品实习简历（春招版）</a>
+          <a class="campus-interest-entry" href="#discovery">没简历也可以给我讲讲你感兴趣的事</a>
+        </div>
+
+        <details class="campus-examples" open>
+          <summary>没有想法？看看怎样描述一次经历</summary>
+          <p>示例，不是你的资料：在一次课程小组任务中，我负责整理访谈记录，把重复的问题归类，并向组员说明发现。试着写出你实际做的事，不必添加没有发生的成果。</p>
+        </details>
+
+        <nav class="campus-portal-grid" aria-label="可以做的事">
+          <a class="campus-portal-card-link" href="#profile">
+            <div class="campus-card campus-portal-card campus-spotlight">
+              <span class="campus-card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 66 80 40l58 26-58 26-58-26Z"/><path d="M46 78v28c0 10 15 18 34 18s34-8 34-18V78"/><path d="M130 69v35"/></svg>
+              </span>
+              <h2 class="campus-card-title">了解自己</h2>
+              <p class="campus-card-desc">从课程、社团与真实技能开始。</p>
+              <span class="campus-card-watermark" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="3"><path d="M22 66 80 40l58 26-58 26-58-26Z"/><path d="M46 78v28c0 10 15 18 34 18s34-8 34-18V78"/></svg>
+              </span>
+            </div>
+          </a>
+          <a class="campus-portal-card-link" href="#jd">
+            <div class="campus-card campus-portal-card campus-spotlight">
+              <span class="campus-card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M29 47Q80 36 131 47L127 55Q80 47 33 55Z"/><path d="M42 55v52M118 55v52M30 108h100"/><path d="M65 108V78h30v30"/></svg>
+              </span>
+              <h2 class="campus-card-title">找个方向</h2>
+              <p class="campus-card-desc">录入岗位，看清要求与下一步。</p>
+              <span class="campus-card-watermark" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="3"><path d="M29 47Q80 36 131 47L127 55Q80 47 33 55Z"/><path d="M42 55v52M118 55v52M30 108h100"/></svg>
+              </span>
+            </div>
+          </a>
+          <a class="campus-portal-card-link" href="#resume">
+            <div class="campus-card campus-portal-card campus-spotlight">
+              <span class="campus-card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M39 36 79 33 99 51 102 126Q102 132 96 132L40 136Q34 136 34 130L31 44Q31 37 39 36Z"/><path d="m55 66 31-2m-30 16 31-2m-30 16 25-2"/><path d="m111 116 19-48 8 4-20 48-10 9Z"/></svg>
+              </span>
+              <h2 class="campus-card-title">做简历</h2>
+              <p class="campus-card-desc">讲述经历，核对建议，保存与导出。</p>
+              <span class="campus-card-watermark" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="3"><path d="M39 36 79 33 99 51 102 126Q102 132 96 132L40 136Q34 136 34 130L31 44Q31 37 39 36Z"/></svg>
+              </span>
+            </div>
+          </a>
+          <a class="campus-portal-card-link" href="#interview">
+            <div class="campus-card campus-portal-card campus-spotlight">
+              <span class="campus-card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="72" cy="61" r="27"/><path d="M37 66c0 21 14 36 35 36s35-15 35-36"/><path d="M72 102v21M53 128h38"/></svg>
+              </span>
+              <h2 class="campus-card-title">练面试</h2>
+              <p class="campus-card-desc">用真实材料练习，确认后再提交。</p>
+              <span class="campus-card-watermark" aria-hidden="true">
+                <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="3"><circle cx="72" cy="61" r="27"/><path d="M37 66c0 21 14 36 35 36s35-15 35-36"/></svg>
+              </span>
+            </div>
+          </a>
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <!-- SCENE 2: RESUME WORKSPACE -->
+  <div class="campus campus-workspace" data-scene-panel="resume" hidden>
+    <aside class="campus-nav-container">
+      <div class="campus-sidebar-top">
+        <a class="campus-brand-back" href="#home">
+          <span class="campus-brand">职芽 <small>CareerSprout</small></span>
+          <span class="campus-back-badge">回首页</span>
+        </a>
+      </div>
+      <nav class="campus-core-nav" aria-label="主导航">
+        <a class="campus-nav-item" href="#profile">
+          <span class="campus-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10 12 6l9 4-9 4-9-4Z"/><path d="M7 12v4c0 1.7 2.2 3 5 3s5-1.3 5-3v-4"/></svg></span>
+          <span class="campus-nav-label">了解自己</span>
+        </a>
+        <a class="campus-nav-item" href="#jd">
+          <span class="campus-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M6 7v11M18 7v11M3 18h18M10 18v-5h4v5"/></svg></span>
+          <span class="campus-nav-label">找个方向</span>
+        </a>
+        <a class="campus-nav-item is-active" aria-current="page" href="#resume">
+          <span class="campus-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <span class="campus-nav-label">做简历</span>
+        </a>
+        <a class="campus-nav-item" href="#interview">
+          <span class="campus-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span>
+          <span class="campus-nav-label">练面试</span>
+        </a>
+      </nav>
+      <div class="campus-sidebar-footer">
+        <a class="campus-nav-item is-secondary" href="#history">
+          <span class="campus-nav-label">历史档案</span>
+        </a>
+        <p class="campus-dev-note">本地开发身份，只在本机有效。</p>
+      </div>
+    </aside>
+
+    <div class="campus-workspace-content">
+      <main class="campus-main">
+        <div class="resume-page" style="width: min(100%, 1020px);">
+          <header class="campus-workspace-heading">
+            <div>
+              <h1 class="resume-page-title">做简历</h1>
+              <p class="resume-page-desc">把课程、社团和项目里真正做过的事写清楚；AI 润色建议须经你核对采纳后才会写入正文。</p>
+            </div>
+          </header>
+
+          <div class="resume-view-switch" role="group" aria-label="简历视图">
+            <button type="button" aria-pressed="true">编辑简历</button>
+            <button type="button" aria-pressed="false">导入简历</button>
+            <button type="button" aria-pressed="false">已保存版本</button>
+            <button type="button" aria-pressed="false">模板与范例</button>
+          </div>
+
+          <div class="demo-resume-grid">
+            <section class="campus-card resume-editor-card" aria-label="编辑简历">
+              <div class="resume-meta-row">
+                <div class="resume-field">
+                  <label class="resume-label" for="old-title">简历标题</label>
+                  <input id="old-title" class="resume-input" value="校园产品实习简历（春招版）" />
+                </div>
+                <div class="resume-field">
+                  <label class="resume-label" for="old-role">目标岗位</label>
+                  <input id="old-role" class="resume-input" value="AI 产品经理实习生 · 教育工具方向" />
+                </div>
+              </div>
+
+              <div class="resume-field">
+                <div class="resume-label-row">
+                  <label class="resume-label" for="old-body">简历正文 <span class="resume-label-hint">支持分段编辑与真实经历核对</span></label>
+                  <button type="button" class="btn-text-action">使用示例</button>
+                </div>
+                <textarea id="old-body" class="resume-textarea" style="min-height: 170px;">【校园项目】课程学习互助小程序需求调研（2026.03 - 2026.06）
+- 负责收集 36 位大一新生的选课与复习痛点访谈，整理高频问题清单并归类为 4 个核心场景。
+- 协助绘制低保真原型并跟进两轮可用性走查，将首次查找资料步骤从 5 步缩短至 3 步。</textarea>
+              </div>
+
+              <div class="resume-polish-box" style="margin-top: 14px;">
+                <div class="resume-label-row" style="margin-bottom: 0;">
+                  <strong style="font-size: 14px;">AI 润色与检查</strong>
+                  <span class="resume-label-hint">结合岗位 JD 提炼最多 3 条匹配成果，保留真实量化数据</span>
+                </div>
+                <div class="resume-polish-modes">
+                  <button type="button" class="resume-mode-chip">综合润色</button>
+                  <button type="button" class="resume-mode-chip is-selected">STAR 核心成果(3条)</button>
+                  <button type="button" class="resume-mode-chip">项目栏精简(2行)</button>
+                  <button type="button" class="resume-mode-chip">HR 挑刺与删空话</button>
+                </div>
+                <div class="resume-critique-box" style="margin-bottom: 0;">
+                  <div style="margin-bottom: 6px;">
+                    <span class="resume-critique-tag">待确认建议</span>
+                    <span class="resume-label-hint">不会自动覆盖你的原文</span>
+                  </div>
+                  <p style="margin: 0 0 10px; color: var(--ink); font-size: 13.5px;">• 主导 36 名新生学习痛点深访（S/T），归纳 4 类高频场景并推动两轮原型走查（A），使资料检索路径由 5 步精简至 3 步（R）。</p>
+                  <div class="campus-actions">
+                    <button type="button" class="btn-primary" style="min-height: 36px; padding: 0 16px;">采纳替换</button>
+                    <button type="button" class="btn-secondary" style="min-height: 36px; padding: 0 14px;">保留原文</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="resume-actions-bar">
+                <button type="button" class="btn-primary">保存简历</button>
+                <button type="button" class="btn-secondary">导出 PDF</button>
+              </div>
+            </section>
+
+            <aside class="campus-panel" aria-label="已保存版本">
+              <div class="resume-label-row" style="margin-bottom: 4px;">
+                <strong style="font-size: 16px;">已保存版本</strong>
+                <span class="resume-count-badge">3 份</span>
+              </div>
+              <ul class="resume-saved-list">
+                <li><button type="button" class="resume-saved-item is-active"><span class="resume-item-title">校园产品实习简历（春招版）</span></button></li>
+                <li><button type="button" class="resume-saved-item"><span class="resume-item-title">用户研究助教申请稿</span></button></li>
+                <li><button type="button" class="resume-saved-item"><span class="resume-item-title">大二综合基础简历 v1</span></button></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- SCENE 3: MOCK INTERVIEW FOCUS ROOM (IMMERSIVE DARK) -->
+  <div class="campus campus-immersive" data-scene-panel="interview" hidden>
+    <header class="campus-header">
+      <a class="campus-brand" href="#interview">职芽 · 模拟面试间</a>
+      <a href="#exit" style="min-height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); text-decoration: none;">退出练习</a>
+    </header>
+    <main class="campus-room-main">
+      <section class="campus-room">
+        <div class="campus-progress">
+          <span>AI 产品经理实习生 · 综合练习</span>
+          <span>第 2 / 4 题</span>
+          <i style="width: 50%;"></i>
+        </div>
+
+        <div class="campus-room-grid">
+          <div class="campus-stage-card" style="padding: 16px;">
+            <div class="campus-stage-video">
+              <div class="campus-video-off">摄像头未开启 · 当前使用纯语音与文字答题</div>
+              <div class="campus-speaking">正在录音 01:18</div>
+            </div>
+            <div class="campus-device-row">
+              <button type="button" style="flex: 1;">重播题目语音</button>
+              <button type="button" style="flex: 1;">停止录音并转写</button>
+            </div>
+          </div>
+
+          <div class="campus-question-col">
+            <div class="campus-question-card">
+              <div class="campus-q-index">Q2</div>
+              <div>
+                <span>PROJECT DEEP-DIVE · 项目追问</span>
+                <h2>在 36 位新生选课痛点访谈中，你是如何判断哪些问题值得优先放进原型改版的？</h2>
+              </div>
+            </div>
+
+            <p class="campus-room-status">已转写草稿 · 请确认或补充后再提交</p>
+            <textarea style="padding: 14px; font: inherit;">我当时先把 36 份记录按出现频次和受阻程度做了二维归类，其中“跨院选课找不到往年大纲”出现了 21 次，且直接导致同学放弃选课，所以我们优先重做了资料检索入口……</textarea>
+
+            <div class="campus-room-actions">
+              <button type="button" class="primary">确认保存并下一题</button>
+              <button type="button">清空重答</button>
+            </div>
+            <button type="button" class="danger" style="min-height: 42px;">结束本次练习并生成反馈</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function applyScene() {
+      const params = new URLSearchParams(window.location.search);
+      const scene = params.get('scene') || 'home';
+      document.querySelectorAll('[data-scene-panel]').forEach((el) => {
+        el.hidden = el.getAttribute('data-scene-panel') !== scene;
+      });
+    }
+    window.addEventListener('popstate', applyScene);
+    applyScene();
+  </script>
+</body>
+</html>

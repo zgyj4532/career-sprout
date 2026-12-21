@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Campus frontend entry and guidelines index"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "Preserve campus-local configuration-time plain-CSS isolation"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Preserve semantic forms, AI adoption rules, and auth boundaries"}
+{"file": ".trellis/tasks/12-15-tone-ui-campus-redesign/research/tone-ui-v12-alignment-research.md", "reason": "Tone UI v12.0 redlines, forest tokens, and full campus file inventory"}

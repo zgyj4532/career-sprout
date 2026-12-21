@@ -2,7 +2,7 @@
 
 This package runs only `backend/src/campusServer.js` and the configuration-time campus frontend. It does not use the root `docker-compose.yml`, `backend/src/index.js`, legacy Dockerfiles, or local development Compose project. It does not alter local volumes or other Docker workloads.
 
-This is a local package for a possible future authorized release at `https://crayzamb.cloud/career-sprout`; no server change or deployment has occurred. DNS/TLS, proxy ownership, credentials, real auth, capacity, backup/restore, and the public route are not verified.
+The live release is `2ebd263b785676685d34fb073499520f21fc36b0` at `https://crayzamb.cloud/career-sprout` on `zgyjserver`. Later releases follow `.trellis/tasks/archive/2026-12/11-12-wsl-image-server-release` (`design.md` and `implement.md`). Real Clerk sessions remain `NOT_RUN`.
 
 ## Runtime security and routing
 
@@ -57,15 +57,14 @@ docker build -f deploy/career-sprout/mongo.Dockerfile --build-arg MONGO_BASE=mon
 for image in "career-sprout-campus-backend:$TAG" "career-sprout-campus-frontend:$TAG" "career-sprout-campus-redis:$TAG" "career-sprout-mongo:$TAG"; do
   test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$image")" = "$TAG"
 done
-docker save -o "$ARTIFACT_DIR/career-sprout-$TAG.tar" \
+docker save -o "$ARTIFACT_DIR/career-sprout-images-$TAG.tar" \
   "career-sprout-campus-backend:$TAG" "career-sprout-campus-frontend:$TAG" \
   "career-sprout-campus-redis:$TAG" "career-sprout-mongo:$TAG"
-(cd "$ARTIFACT_DIR" && sha256sum "career-sprout-$TAG.tar" > "career-sprout-archives-$TAG.sha256")
 sha256sum deploy/career-sprout/.dockerignore deploy/career-sprout/compose.yml \
   deploy/career-sprout/nginx.conf deploy/career-sprout/mongo-init.sh \
   deploy/career-sprout/mongo.Dockerfile deploy/career-sprout/redis.Dockerfile \
   deploy/career-sprout/redis-entrypoint.sh deploy/career-sprout/career-sprout.env.example \
-  > "career-sprout-files-$TAG.sha256"
+  > "$ARTIFACT_DIR/career-sprout-files-$TAG.sha256"
 (
   cd "$PRIVATE_CONFIG"
   umask 077
@@ -73,21 +72,23 @@ sha256sum deploy/career-sprout/.dockerignore deploy/career-sprout/compose.yml \
     redis_password redis_backup_password redis_users.acl \
     > "career-sprout-private-files-$TAG.sha256"
 )
+cp "$ARTIFACT_DIR/career-sprout-files-$TAG.sha256" "career-sprout-files-$TAG.sha256"
 tar -czf "$ARTIFACT_DIR/career-sprout-config-$TAG.tar.gz" \
   "career-sprout-files-$TAG.sha256" deploy/career-sprout/.dockerignore \
   deploy/career-sprout/compose.yml deploy/career-sprout/nginx.conf \
   deploy/career-sprout/mongo-init.sh deploy/career-sprout/mongo.Dockerfile \
   deploy/career-sprout/redis.Dockerfile deploy/career-sprout/redis-entrypoint.sh \
   deploy/career-sprout/career-sprout.env.example
-(cd "$ARTIFACT_DIR" && sha256sum "career-sprout-config-$TAG.tar.gz" >> "career-sprout-archives-$TAG.sha256")
+rm -f "career-sprout-files-$TAG.sha256"
+(cd "$ARTIFACT_DIR" && sha256sum "career-sprout-images-$TAG.tar" "career-sprout-config-$TAG.tar.gz" > "release-checksums-$TAG.sha256")
 printf 'Release artifacts: %s\n' "$ARTIFACT_DIR"
 ```
 
-Never build on the target or rebuild under an existing tag. Transfer the image/config archives and `release-checksums-$TAG.sha256`; transfer env/secrets and `career-sprout-private-files-$TAG.sha256` only through the approved private channel. Verify the archive checksums before extraction, then verify `config-files-$TAG.sha256`. Keep private originals and their manifest under `/opt/career-sprout/private/$TAG/`, mode 600 and directory mode 700. Copy `career-sprout.env` and its five runtime secret files into the protected Compose directory as described below. Retain prior releases and assets; Compose has no `build:` sections. Never treat an uncommitted tree as a release.
+Never build on the target or rebuild under an existing tag. The image archive name is `career-sprout-images-$TAG.tar`. Transfer that archive, `career-sprout-config-$TAG.tar.gz`, and `release-checksums-$TAG.sha256` separately from env/secrets and `career-sprout-private-files-$TAG.sha256`. Verify `release-checksums-$TAG.sha256` before extraction, then verify `career-sprout-files-$TAG.sha256`. Keep private originals and their manifest under `/opt/career-sprout/private/$TAG/`, mode 600 and directory mode 700. Copy `career-sprout.env` and its five runtime secret files into the protected Compose directory as described below. Retain prior releases and assets; Compose has no `build:` sections. Never treat an uncommitted tree as a release.
 
 ## Subsequent authorized release procedure
 
-Initial release `9946f38b2d434f429e968c7bdaaff9f1d49e4df1` is live at `https://crayzamb.cloud/career-sprout/` on `zgyjserver`. This procedure remains for later releases: stage public bundles under `/opt/career-sprout/releases/$TAG/` and private originals under `/opt/career-sprout/private/$TAG/`. Verify manifests before loading or starting:
+Current release `2ebd263b785676685d34fb073499520f21fc36b0` is live at `https://crayzamb.cloud/career-sprout/` on `zgyjserver`. The initial release was `9946f38b2d434f429e968c7bdaaff9f1d49e4df1`; its frontend was later overridden by `81b7d14cacaaf90c5e10a90ff26b539ff8dd620a-linux`. Repeat every later release from `.trellis/tasks/archive/2026-12/11-12-wsl-image-server-release`: stage public bundles under `/opt/career-sprout/releases/$TAG/` and private originals under `/opt/career-sprout/private/$TAG/`. Before replacing containers, make a new quiescent encrypted backup of the five volumes and keep its key only in the local private directory. Verify manifests before loading or starting:
 
 ```sh
 RELEASE_ROOT="/opt/career-sprout/releases/$TAG"
@@ -96,7 +97,7 @@ PRIVATE_DIR="/opt/career-sprout/private/$TAG"
 cd "$RELEASE_ROOT"
 sha256sum -c "release-checksums-$TAG.sha256"
 tar -xzf "career-sprout-config-$TAG.tar.gz"
-sha256sum -c "config-files-$TAG.sha256"
+sha256sum -c "career-sprout-files-$TAG.sha256"
 cd "$PRIVATE_DIR"
 sha256sum -c "career-sprout-private-files-$TAG.sha256"
 cd "$RELEASE_DIR"
@@ -159,3 +160,4 @@ Before enabling the route, frontend and backend ingress was closed; authenticate
 - **Image-build boundary:** a fresh final-SHA frontend `npm ci` failed after the public npm registry transfer stalled (273,555 of 7,112,377 response bytes in 12 seconds); the `npmmirror` probe also timed out. The four images were reused from their successful `16bab7a7cdc2f7ff9f7fe3d50b09e264450a2ad8` build because the source diff to the deployed commit changes only Compose/Mongo-init and documentation/task files, not the image build inputs. Final-SHA tags are verified to contain identical filesystem layers; OCI revision labels truthfully remain `16bab7a7cdc2f7ff9f7fe3d50b09e264450a2ad8`. Do not describe these as freshly rebuilt from the deployed SHA.
 - **Authentication boundary:** public sign-in/sign-up routes render and registration is not gated. Live Clerk session, email delivery/code completion, and account creation remain `NOT_RUN` by the user's instruction. No real auth success is claimed.
 - **Backup/restore:** the initial five-volume encrypted backup is stored off-host; its key remains local. All five volumes restored into isolated local Docker volumes; Mongo and Redis startup checks passed. This snapshot was taken before exposing the site publicly.
+- **Deployed 2026-11-12:** `2ebd263b785676685d34fb073499520f21fc36b0` replaced the running release on `zgyjserver`. Four image tags, the config archive, and the private-file manifest passed SHA-256 checks. A new quiescent five-volume backup was encrypted before the switch; its key remains only in the local private directory, and the ciphertext passed checksum and archive-member checks. Containers are healthy. Host publishing is still only `127.0.0.1:18082`. HTTPS `/career-sprout` returns 308; `/career-sprout/`, `/login`, `/register`, the hashed JS asset, and `/api/health` return 200; protected `/api/user-profiles/me` returns 401. Nginx was not changed. Real Clerk sessions remain `NOT_RUN`. Rollback is the `9946f38b2d434f429e968c7bdaaff9f1d49e4df1` Compose file plus `81b7d14cacaaf90c5e10a90ff26b539ff8dd620a/frontend.override.yml`, without deleting volumes.
