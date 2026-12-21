@@ -7,8 +7,8 @@ ENV NODE_ENV=production \
     FFMPEG_PATH=/usr/bin/ffmpeg
 
 RUN sed -i \
-      -e 's#http://deb.debian.org/debian-security#http://mirror.sjtu.edu.cn/debian-security#g' \
-      -e 's#http://deb.debian.org/debian#http://mirror.sjtu.edu.cn/debian#g' \
+      -e 's#http://deb.debian.org/debian-security#http://mirrors.ustc.edu.cn/debian-security#g' \
+      -e 's#http://deb.debian.org/debian#http://mirrors.ustc.edu.cn/debian#g' \
       /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
     && apt-get install -y --no-install-recommends chromium ffmpeg fonts-noto-cjk \
