@@ -15,11 +15,12 @@ RUN sed -i \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+COPY --chown=node:node --chmod=0644 package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev --ignore-scripts=false \
     && npm cache clean --force
 COPY --chown=node:node src ./src
-RUN mkdir -p /var/log/career-sprout /home/node/.career-sprout/imports \
+RUN chmod -R u=rwX,go=rX /app/src \
+    && mkdir -p /var/log/career-sprout /home/node/.career-sprout/imports \
     && chown -R node:node /var/log/career-sprout /home/node/.career-sprout
 
 USER node

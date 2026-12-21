@@ -34,6 +34,7 @@ The frontend image receives only the public Clerk publishable key. No DB or Cler
 Build frontend/backend on a trusted off-host Linux Docker workstation, not on the 1.7-GiB target. The release source MUST already be committed; build from a detached worktree of the exact full source commit so image contents cannot diverge from their SHA tag. `PRIVATE_CONFIG` must name a protected directory containing the release's private `career-sprout.env`; do not display or share its values.
 
 ```sh
+umask 022
 TAG=$(git rev-parse HEAD)
 case "$TAG" in (*[!0-9a-f]*|'') echo 'Expected a full lowercase Git SHA' >&2; exit 1;; esac
 [ "${#TAG}" -eq 40 ]
@@ -91,6 +92,7 @@ Never build on the target or rebuild under an existing tag. The image archive na
 Current release `2ebd263b785676685d34fb073499520f21fc36b0` is live at `https://crayzamb.cloud/career-sprout/` on `zgyjserver`. The initial release was `9946f38b2d434f429e968c7bdaaff9f1d49e4df1`; its frontend was later overridden by `81b7d14cacaaf90c5e10a90ff26b539ff8dd620a-linux`. Repeat every later release from `.trellis/tasks/archive/2026-12/11-12-wsl-image-server-release`: stage public bundles under `/opt/career-sprout/releases/$TAG/` and private originals under `/opt/career-sprout/private/$TAG/`. Before replacing containers, make a new quiescent encrypted backup of the five volumes and keep its key only in the local private directory. Verify manifests before loading or starting:
 
 ```sh
+umask 022
 RELEASE_ROOT="/opt/career-sprout/releases/$TAG"
 RELEASE_DIR="$RELEASE_ROOT/deploy/career-sprout"
 PRIVATE_DIR="/opt/career-sprout/private/$TAG"
@@ -102,6 +104,8 @@ cd "$PRIVATE_DIR"
 sha256sum -c "career-sprout-private-files-$TAG.sha256"
 cd "$RELEASE_DIR"
 chmod 700 "$RELEASE_DIR"
+chmod 0644 "$RELEASE_DIR/compose.yml" "$RELEASE_DIR/nginx.conf"
+chmod 0755 "$RELEASE_DIR/mongo-init.sh"
 install -m 600 "$PRIVATE_DIR/career-sprout.env" "$RELEASE_DIR/career-sprout.env"
 for secret in mongo_root_password mongo_app_password redis_password redis_backup_password redis_users.acl; do
   install -m 0444 "$PRIVATE_DIR/$secret" "$RELEASE_DIR/$secret"
