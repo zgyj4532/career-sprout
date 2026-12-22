@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/project/campus-phase1/verification.md", "reason": "质量门、真实账号验收脱敏规则与跨层错误矩阵核验"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "前端无障碍、视口无溢出与交互验证准则"}
+{"file": ".trellis/tasks/12-22-campus-cutover-verify-cleanup/research/cutover-and-audit-baseline.md", "reason": "切流前后容器权限、保留回滚基线与磁盘释放核对依据"}
+{"file": ".trellis/tasks/12-22-campus-cutover-verify-cleanup/research/plan-review-omp-gpt-and-claude.md", "reason": "OMP GPT 与 Claude 双通道评审门禁逐项核对依据"}
