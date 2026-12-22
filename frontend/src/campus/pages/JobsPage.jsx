@@ -6,6 +6,7 @@ import { SKILL_LEVELS } from '../material'
 import RequestError from '../components/RequestError'
 import GapView from '../components/GapView'
 import JobImageImport from '../components/JobImageImport'
+import CampusDatePicker from '../components/CampusDatePicker'
 import WorkspaceHeading from '../art/WorkspaceHeading'
 import { continueWithJob, loadInterviewPrep } from '../import/interviewPrep'
 import { materialSaveOperation, saveMaterialOperation } from '../saveOperation'
@@ -386,7 +387,7 @@ export default function JobsPage() {
       <p role="status">上一次岗位保存尚未确认。请先恢复保存结果，再保存其他岗位。</p>
       <button className="primary" type="button" disabled={busy || dirty} onClick={reopenParkedSave}>返回待确认的岗位</button>
     </div>}
-    <section ref={listBoard} className="jobs-board campus-form" hidden={view !== 'list'} aria-labelledby="jobs-list-heading">
+    <section ref={listBoard} className="jobs-board jobs-surface-card campus-form" hidden={view !== 'list'} aria-labelledby="jobs-list-heading">
       <div className="jobs-board-bar">
         <h2 id="jobs-list-heading" ref={listHeading} tabIndex={-1}>浏览岗位{loaded ? `（${total}）` : ''}</h2>
         <div className="campus-actions">
@@ -434,7 +435,7 @@ export default function JobsPage() {
     </nav>}
     {job && isMobile && canEdit && !saveUnknown && <button type="submit" form="jobs-editor-form" className="primary" disabled={busy || Boolean(parkedSave)}>{fromInterview ? '保存并继续' : '保存岗位'}</button>}
     {imageDraftId && <button className="jobs-back" type="button" hidden={Boolean(leaf)} disabled={busy} onClick={(event) => { sourceReturn.current = { element: event.currentTarget, top: window.scrollY }; setReviewingSource(true); setView('screenshot') }}>核对截图原件</button>}
-    {job && <form id="jobs-editor-form" ref={editorForm} className="campus-form" noValidate onSubmit={save} hidden={leaf === 'gap'}><fieldset disabled={!canEdit || busy || Boolean(parkedSave)} className="campus-form campus-fieldset"><legend hidden={Boolean(leaf)}>{canEdit ? '岗位资料' : '岗位详情（仅发布者可编辑）'}</legend>
+    {job && <form id="jobs-editor-form" ref={editorForm} className="campus-form jobs-editor-card" noValidate onSubmit={save} hidden={leaf === 'gap'}><fieldset disabled={!canEdit || busy || Boolean(parkedSave)} className="campus-form campus-fieldset"><legend hidden={Boolean(leaf)}>{canEdit ? '岗位资料' : '岗位详情（仅发布者可编辑）'}</legend>
       <div className="jobs-layout-contents" hidden={Boolean(leaf)}>
       <div className="campus-grid"><label>企业<input required maxLength={150} value={job.company} onChange={(event) => change('company', event.target.value)} /></label><label>岗位<input required maxLength={150} value={job.title} onChange={(event) => change('title', event.target.value)} /></label></div>
       <label>岗位描述<textarea required maxLength={20000} value={job.description} onChange={(event) => change('description', event.target.value)} /></label><label>来源说明<input maxLength={500} value={job.source} onChange={(event) => change('source', event.target.value)} /></label>
@@ -442,14 +443,14 @@ export default function JobsPage() {
       </div>
       <details className="campus-tool jobs-requirements" hidden={isMobile && leaf !== 'requirements'} open={isMobile && leaf === 'requirements' ? true : undefined}>
       <summary hidden={isMobile}>时间与技能要求（{job.requirements.length} 项技能）</summary>
-      <h2>时间要求</h2><div className="campus-grid">{[['startDate', '开始日期'], ['endDate', '结束日期']].map(([key, label]) => <label key={key}>{label}<input type="date" name={`availability.${key}`} value={job.availability?.[key] || ''} onChange={(event) => change('availability', { ...job.availability, [key]: event.target.value || null })} /></label>)}</div><label>每周天数<input type="number" name="availability.daysPerWeek" min="1" max="7" value={job.availability?.daysPerWeek ?? ''} onChange={(event) => change('availability', { ...job.availability, daysPerWeek: event.target.value ? Number(event.target.value) : null })} /></label>
+      <h2>时间要求</h2><div className="campus-grid">{[['startDate', '开始日期'], ['endDate', '结束日期']].map(([key, label]) => <CampusDatePicker key={key} label={label} name={`availability.${key}`} value={job.availability?.[key] || ''} disabled={!canEdit || busy || Boolean(parkedSave)} onChange={(val) => change('availability', { ...job.availability, [key]: val || null })} />)}</div><label>每周天数<input type="number" name="availability.daysPerWeek" min="1" max="7" value={job.availability?.daysPerWeek ?? ''} onChange={(event) => change('availability', { ...job.availability, daysPerWeek: event.target.value ? Number(event.target.value) : null })} /></label>
       <h2>确认的技能要求</h2>{job.requirements.map((row, index) => <div className="campus-panel" key={index}><label>技能<input name={`requirements.${index}.name`} required maxLength={80} value={row.name} onChange={(event) => requirement(index, 'name', event.target.value)} /></label><label>程度<select name={`requirements.${index}.level`} value={row.level} onChange={(event) => requirement(index, 'level', Number(event.target.value))}>{SKILL_LEVELS.map((label, level) => <option key={label} value={level}>{label}</option>)}</select></label><label className="campus-check"><input name={`requirements.${index}.required`} type="checkbox" checked={row.required} onChange={(event) => requirement(index, 'required', event.target.checked)} />必需技能</label><label>依据原文<input name={`requirements.${index}.evidence`} value={row.evidence} maxLength={1000} onChange={(event) => requirement(index, 'evidence', event.target.value)} /></label><button type="button" onClick={() => change('requirements', job.requirements.filter((_, i) => i !== index))}>移除要求</button></div>)}
       <div className="campus-actions"><button type="button" onClick={() => change('requirements', [...job.requirements, { name: '', level: 1, required: true, evidence: '' }])}>手动添加技能</button><button type="button" disabled={!job.description.trim()} onClick={analyze}>AI 分析岗位要求</button></div>
       </details>
       <div className="jobs-layout-contents" hidden={Boolean(leaf)}>
         {imageDraftId ? <p>截图导入只保存为自己的私有草稿。</p> : <label>发布状态<select value={job.status} onChange={(event) => change('status', event.target.value)}><option value="draft">仅保存为自己的草稿</option><option value="published">发布供其他人查看</option></select></label>}
       </div>
-      {!isMobile && canEdit && <button type="submit" className="primary" disabled={Boolean(parkedSave)}>{fromInterview ? '保存并继续' : '保存岗位'}</button>}
+      {!isMobile && canEdit && <div className="jobs-editor-footer"><button type="submit" className="primary" disabled={Boolean(parkedSave)}>{fromInterview ? '保存并继续' : '保存岗位'}</button></div>}
     </fieldset>
       {suggestion && <section className="campus-panel" hidden={isMobile && leaf !== 'requirements'}>
         <h3>待确认的 AI 建议</h3>

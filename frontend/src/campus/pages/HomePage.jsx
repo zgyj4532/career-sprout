@@ -5,11 +5,13 @@ import { ChevronRightIcon } from '../art/Decor'
 import { CORE_NAV } from '../nav'
 import Slogan from '../components/Slogan'
 import RequestError from '../components/RequestError'
+import DiscoveryModal from '../components/DiscoveryModal'
 
 export default function HomePage() {
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState(null)
   const [reload, setReload] = useState(0)
+  const [discoveryOpen, setDiscoveryOpen] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     const options = { signal: controller.signal }
@@ -41,10 +43,23 @@ export default function HomePage() {
         </div>
         <div className="campus-next-step-actions">
           <Link className="button primary" to={next.to}>{next.action}</Link>
-          <Link className="campus-interest-entry" to="/discovery">没简历也可以给我讲讲你感兴趣的事</Link>
+          <Link
+            className="campus-interest-entry"
+            to="/discovery"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault()
+                setDiscoveryOpen(true)
+              }
+            }}
+          >
+            没简历也可以给我讲讲你感兴趣的事
+          </Link>
         </div>
       </div>
     )}
+    <DiscoveryModal open={discoveryOpen} onClose={() => setDiscoveryOpen(false)} />
     <details className="campus-examples"><summary>没有想法？看看怎样描述一次经历</summary><p>示例，不是你的资料：在一次课程小组任务中，我负责整理访谈记录，把重复的问题归类，并向组员说明发现。试着写出你实际做的事，不必添加没有发生的成果。</p></details>
     <nav className="campus-portal-grid" aria-label="可以做的事">
       {CORE_NAV.map(({ to, label, copy, Icon }) => (

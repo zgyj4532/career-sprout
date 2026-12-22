@@ -22,14 +22,19 @@ export default function SectionPolish({ source, onAdopt, disabled, maxLength = 2
     finally { if (pending.current === controller) setBusy(false) }
   }
   return <div className="section-polish">
-    <button type="button" disabled={disabled || busy || !source?.trim() || source.length > 20000} onClick={polish}>{busy ? '正在整理这段…' : '整理这段'}</button>
-    {busy && <button type="button" onClick={() => { pending.current?.abort(); setBusy(false) }}>取消整理</button>}
+    <div className="campus-actions">
+      <button type="button" disabled={disabled || busy || !source?.trim() || source.length > 20000} onClick={polish}>{busy ? '正在整理这段…' : '整理这段'}</button>
+      {busy && <button type="button" onClick={() => { pending.current?.abort(); setBusy(false) }}>取消整理</button>}
+    </div>
     <RequestError error={error} />
-    {suggestion && suggestion.source === source && <section className="campus-panel"><h3>这段的建议（尚未保存）</h3><p className="campus-preserve-text">{suggestion.draft}</p>
-      <ul>{suggestion.changes.map((item) => <li key={item}>{item}</li>)}</ul><ul>{suggestion.questions.map((item) => <li key={item}>{item}</li>)}</ul>
+    {suggestion && suggestion.source === source && <section className="campus-panel campus-form"><h3>这段的建议（尚未保存）</h3><p className="campus-preserve-text">{suggestion.draft}</p>
+      {suggestion.changes?.length > 0 && <ul>{suggestion.changes.map((item) => <li key={item}>{item}</li>)}</ul>}
+      {suggestion.questions?.length > 0 && <ul>{suggestion.questions.map((item) => <li key={item}>{item}</li>)}</ul>}
       {suggestion.draft.length > maxLength && <p role="status">建议超过此处的长度限制，请保留原文或手动精简。</p>}
-      <button type="button" disabled={disabled || suggestion.draft.length > maxLength} onClick={() => { if (current.current !== suggestion.source) return; onAdopt(suggestion.draft); setSuggestion(null) }}>确认事实，采纳到输入框</button>
-      <button type="button" onClick={() => setSuggestion(null)}>保留原文</button>
+      <div className="campus-actions">
+        <button type="button" disabled={disabled || suggestion.draft.length > maxLength} onClick={() => { if (current.current !== suggestion.source) return; onAdopt(suggestion.draft); setSuggestion(null) }}>确认事实，采纳到输入框</button>
+        <button type="button" onClick={() => setSuggestion(null)}>保留原文</button>
+      </div>
     </section>}
   </div>
 }

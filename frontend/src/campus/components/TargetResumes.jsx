@@ -65,7 +65,7 @@ export default function TargetResumes({ resumeId, jobId, disabled, onWorkChange 
     setBusy(true); setError(null)
     try { const target = await campusData(`/me/resumes/${resumeId}/target`, { method: 'POST', body: JSON.stringify({ jobId }) }); setTargets((current) => [target, ...current.filter((row) => row.id !== target.id)]) } catch (err) { setError(err) } finally { setBusy(false) }
   }
-  return <section className="campus-form"><h2>企业定向简历</h2><RequestError error={error} onRetry={load} />
+  return <section className="campus-panel resume-versions-card campus-form"><h2>企业定向简历</h2><RequestError error={error} onRetry={load} />
     {work === 'working' && <p role="status">正在处理定向版本，请稍候…</p>}
     <details className="campus-tool"><summary>为岗位生成独立版本</summary><p>使用已保存的简历，不改原件；核对事实后单独确认教师导出权限。</p><button type="button" disabled={disabled || busy || !resumeId || !jobId} onClick={generate}>{busy ? '正在生成定向版本…' : '为所选岗位生成定向版本'}</button>
     {(!resumeId || !jobId) && <p>请先保存并选择简历，再选择目标岗位。</p>}</details>

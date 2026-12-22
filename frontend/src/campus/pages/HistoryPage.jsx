@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { campusFetch } from '../api'
 import { RoomReport, ScoreBasis } from '../components/InterviewFeedback'
 import DiscoveryReport from '../components/DiscoveryReport'
+import DiscoveryModal from '../components/DiscoveryModal'
 import RequestError from '../components/RequestError'
 
 function useStatus() {
@@ -70,6 +71,7 @@ export function HistoryPage() {
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const [reload, setReload] = useState(0)
+  const [discoveryOpen, setDiscoveryOpen] = useState(false)
   useEffect(() => {
     let active = true
     setLoading(true); setError('')
@@ -94,7 +96,7 @@ export function HistoryPage() {
   }
 
   return (
-    <section>
+    <section className="campus-form">
       <h1>历史档案</h1>
       <p>兴趣交流不打分；正式面试保留当次评分范围与规则。删除记录后不能恢复。</p>
       <RequestError error={error} onRetry={() => setReload((value) => value + 1)} />
@@ -126,7 +128,7 @@ export function HistoryPage() {
                 </div>
                 <div className="campus-archive-actions">
                   <Link to={row.status === 'in_progress' ? `/interview/session/${row._id}` : `/history/${row._id}`}>{row.status === 'in_progress' ? '继续' : '查看'}</Link>
-                  <details><summary>管理记录</summary><button type="button" onClick={() => { setEditing(row._id); setPendingDelete('') }}>重命名</button><button type="button" className="danger" onClick={() => setPendingDelete(row._id)}>删除</button></details>
+                  <details><summary>管理记录</summary><div className="campus-actions"><button type="button" onClick={() => { setEditing(row._id); setPendingDelete('') }}>重命名</button><button type="button" className="danger" onClick={() => setPendingDelete(row._id)}>删除</button></div></details>
                   {pendingDelete === row._id && <><span>删除后无法恢复。</span><button type="button" className="danger" disabled={deleting} onClick={() => remove(row._id)}>确认删除</button><button type="button" disabled={deleting} onClick={() => setPendingDelete('')}>取消</button></>}
                 </div>
               </>
@@ -134,7 +136,24 @@ export function HistoryPage() {
           </li>
         ))}
       </ul></div>
-      {!loading && !error && rows.length === 0 && <p>还没有交流或面试档案。<Link to="/discovery">开始聊聊兴趣</Link></p>}
+      {!loading && !error && rows.length === 0 && (
+        <p className="campus-panel">
+          <span>还没有交流或面试档案。</span>
+          <Link
+            to="/discovery"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault()
+                setDiscoveryOpen(true)
+              }
+            }}
+          >
+            开始聊聊兴趣
+          </Link>
+        </p>
+      )}
+      <DiscoveryModal open={discoveryOpen} onClose={() => setDiscoveryOpen(false)} />
     </section>
   )
 }

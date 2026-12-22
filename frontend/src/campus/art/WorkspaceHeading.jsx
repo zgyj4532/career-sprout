@@ -3,19 +3,16 @@ import './WorkspaceHeading.css'
 function CompassTrail() {
   return (
     <>
-      <path d="M11 66c0-14 17-19 29-30 13-12 22-23 39-21 18 2 24 9 44 10 18 1 30 11 28 26-3 23-31 36-67 36-38 0-73 1-73-21Z" fill="currentColor" fillOpacity=".08" stroke="none" />
-      <path d="M18 55c7-7 18-8 27-15 12-9 12-17 28-18m-51 36c8-5 17-6 27-13 12-9 11-15 24-17m40 53c17-4 28-10 34-20m-28 24c13-3 24-10 30-17" opacity=".25" />
-      <path d="M24 72c16 7 35 7 39-4 4-10-12-10-11-19 1-8 18-10 30-5" strokeDasharray="2 4" />
+      <path d="M12 65c0-14 17-20 30-31 13-11 23-21 40-19 18 2 25 9 43 10 17 1 28 11 26 26-3 22-30 35-66 35-38 0-73 1-73-21Z" fill="currentColor" fillOpacity=".09" stroke="none" />
+      <path d="M24 72c15 6 33 6 38-4 4-9-11-10-10-19 1-8 17-10 29-5" strokeDasharray="2.5 4" />
       <circle cx="24" cy="72" r="4" fill="var(--card)" />
-      <circle cx="59" cy="74" r="2" fill="currentColor" stroke="none" />
-      <circle cx="106" cy="53" r="28" fill="currentColor" fillOpacity=".12" stroke="none" />
-      <circle cx="103" cy="49" r="28" fill="var(--card)" />
-      <circle cx="103" cy="49" r="23" opacity=".45" />
-      <path d="M103 29v4m0 32v4M83 49h4m32 0h4m-34-14 2 2m24 24 2 2m0-28-2 2M91 61l-2 2" opacity=".6" />
-      <path d="m93 62 6-16 8 6Z" fill="currentColor" fillOpacity=".17" />
-      <path d="m99 46 14-10-6 16Z" fill="currentColor" />
-      <circle cx="103" cy="49" r="2" fill="var(--card)" stroke="none" />
-      <path className="campus-workspace-heading-accent" d="m128 22 4-4m2 10 6-2m-19-8 1-6" stroke="var(--warn)" />
+      <circle cx="106" cy="52" r="27" fill="currentColor" fillOpacity=".14" stroke="none" />
+      <circle cx="103" cy="49" r="27" fill="var(--card)" />
+      <circle cx="103" cy="49" r="21.5" opacity=".4" />
+      <path d="M103 30v3.5m0 31v3.5M84 49h3.5m31 0h3.5" opacity=".55" />
+      <polygon points="113 39 106.5 52.5 93 59 99.5 45.5 113 39" fill="currentColor" fillOpacity=".24" />
+      <circle cx="103" cy="49" r="2.2" fill="currentColor" stroke="none" />
+      <path className="campus-workspace-heading-accent" d="M45 35c.3-4.4 3.6-6.8 8-6.1.3 4.2-2.6 7.5-8 6.1Z" fill="currentColor" fillOpacity=".2" />
     </>
   )
 }
@@ -23,20 +20,16 @@ function CompassTrail() {
 function StitchedResume() {
   return (
     <>
-      <path d="M13 65c0-16 16-26 34-33 15-6 15-13 33-15 22-3 35 15 52 22 13 5 20 13 16 25-6 17-38 26-71 26-29 0-64-6-64-25Z" fill="currentColor" fillOpacity=".08" stroke="none" />
-      <path d="M23 75c8 4 18 7 30 8m69-46 14 5m-12 0 9 3" opacity=".24" />
-      <rect x="78" y="24" width="42" height="61" rx="4" transform="rotate(12 99 55)" fill="var(--paper)" />
-      <path d="M115 61l9 2m-10 3 9 2m-10 3 9 2" opacity=".36" />
-      <g transform="rotate(-7 73 50)">
-        <path d="M41 17a4 4 0 0 1 4-4h43l15 14v53a4 4 0 0 1-4 4H45a4 4 0 0 1-4-4Z" fill="var(--card)" />
-        <path d="M88 13v10a4 4 0 0 0 4 4h11m-49-9v61" opacity=".5" />
-        <path d="M44 25c7 0 7 6 0 6m0 6c7 0 7 6 0 6m0 6c7 0 7 6 0 6m0 6c7 0 7 6 0 6m0 6c7 0 7 6 0 6" stroke="var(--warn)" />
-        <path d="M37 26c5-3 12-2 11 2m-11 10c5-3 12-2 11 2m-11 10c5-3 12-2 11 2m-11 10c5-3 12-2 11 2m-11 10c5-3 12-2 11 2" stroke="var(--warn)" />
-        <rect x="62" y="26" width="11" height="11" rx="2" fill="currentColor" fillOpacity=".14" stroke="none" />
-        <path d="M78 31h7m-7 5h15M62 46h30m-30 6h22m-22 9h30m-30 6h18" opacity=".56" />
-        <path d="m85 74 2 2 5-6" strokeWidth="2" />
+      <path d="M14 65c0-16 16-26 34-33 15-6 16-13 34-15 21-2 34 14 51 21 13 5 19 13 15 25-6 17-37 26-70 26-29 0-64-6-64-24Z" fill="currentColor" fillOpacity=".09" stroke="none" />
+      <rect x="78" y="23" width="42" height="60" rx="5" transform="rotate(10 99 53)" fill="var(--subtle)" />
+      <g transform="rotate(-6 72 50)">
+        <path d="M42 17a4.5 4.5 0 0 1 4.5-4.5h42L103 27v51.5a4.5 4.5 0 0 1-4.5 4.5h-52A4.5 4.5 0 0 1 42 78.5Z" fill="var(--card)" />
+        <path d="M88.5 12.5V23a4 4 0 0 0 4 4H103" opacity=".55" />
+        <rect x="52" y="25" width="12" height="12" rx="3" fill="currentColor" fillOpacity=".18" stroke="none" />
+        <path d="M70 29h12m-12 6h17M52 46h39m-39 7h31m-31 9h36m-36 7h22" opacity=".58" />
+        <path d="m83 72 3 3 6.5-7" strokeWidth="1.9" />
       </g>
-      <path className="campus-workspace-heading-accent" d="m114 16 3-5m3 9 6-2" stroke="var(--warn)" />
+      <path className="campus-workspace-heading-accent" d="M119 20c.3-4.2 3.5-6.5 7.6-5.8.3 4-2.4 7.1-7.6 5.8Z" fill="currentColor" fillOpacity=".22" />
     </>
   )
 }
@@ -44,16 +37,14 @@ function StitchedResume() {
 function InterviewMicrophone() {
   return (
     <>
-      <path d="M12 58c1-14 18-27 36-28 14-2 23 1 37-4 23-9 40-7 55 8 12 12 10 34-7 44-16 9-40 12-64 11-27-1-59-9-57-31Z" fill="currentColor" fillOpacity=".08" stroke="none" />
-      <path d="M21 53h7l4-5 5 12 5-17 4 10h9m53 0h8l4-7 5 14 4-10 4 3h8" opacity=".48" />
-      <path d="M43 85c23 4 55 5 79-1" opacity=".24" />
-      <path d="M65 47v7a17 17 0 0 0 34 0v-7" strokeWidth="2" />
-      <path d="M82 71v11m-15 0h30" strokeWidth="2" />
-      <rect x="70" y="19" width="24" height="45" rx="12" fill="var(--card)" />
-      <path d="M70 48h24v4a12 12 0 0 1-24 0Z" fill="currentColor" fillOpacity=".16" />
-      <path d="M77 30h10m-12 5h14m-14 5h14" opacity=".66" />
-      <circle cx="82" cy="55" r="2" fill="var(--warn)" stroke="none" />
-      <path className="campus-workspace-heading-accent" d="M101 27c2 2 3 4 3 7m2-12c4 3 6 8 6 12" stroke="var(--warn)" />
+      <path d="M13 58c1-14 18-27 36-28 14-2 23 1 37-4 22-8 39-6 54 8 12 12 10 33-7 43-16 9-39 12-63 11-27-1-59-9-57-30Z" fill="currentColor" fillOpacity=".09" stroke="none" />
+      <path d="M23 53h6l3.5-5 4.5 11 4.5-15 3.8 9h7.5m55 0h7l3.5-6 4.5 12 3.8-8 3.5 2h6.5" opacity=".42" />
+      <rect x="70" y="19" width="24" height="44" rx="12" fill="var(--card)" />
+      <path d="M70 46h24v5a12 12 0 0 1-24 0Z" fill="currentColor" fillOpacity=".18" stroke="none" />
+      <path d="M65 46v7a17 17 0 0 0 34 0v-7" strokeWidth="1.85" />
+      <path d="M82 70v12m-14 0h28" strokeWidth="1.85" />
+      <path d="M77 30h10m-12 5.5h14m-14 5.5h14" opacity=".6" />
+      <path className="campus-workspace-heading-accent" d="M104 26c2.5 2 4 5 4 8.5m3.5-12.5c4 3 6.5 7.8 6.5 12.5" />
     </>
   )
 }
@@ -68,7 +59,7 @@ export default function WorkspaceHeading({ kind, title, description }) {
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
-      <svg className="campus-workspace-heading-art" viewBox="0 0 160 100" width="160" height="100" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <svg className="campus-workspace-heading-art" viewBox="0 0 160 100" width="160" height="100" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <Illustration />
       </svg>
     </header>

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { campusData, campusFetch } from '../api'
+import { UploadCloudArt } from '../art/Decor'
 import RequestError from './RequestError'
 
 export default function JobImageImport({ disabled, onChoose, reviewDraftId, onLocalFilesChange }) {
@@ -11,6 +12,7 @@ export default function JobImageImport({ disabled, onChoose, reviewDraftId, onLo
   const [loadingHistory, setLoadingHistory] = useState(false)
   const [selected, setSelected] = useState('')
   const [busy, setBusy] = useState(false)
+  const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState(null)
   const [note, setNote] = useState('')
   const urls = useRef(new Set())
@@ -83,9 +85,18 @@ export default function JobImageImport({ disabled, onChoose, reviewDraftId, onLo
       <details><summary>查看提取原文</summary>{(draft.blocks || []).map((block, index) => <p className="campus-preserve-text" key={block.id || index}>截图 {block.page || index + 1}：{block.text}</p>)}</details>
     </> : <p role="status">当前岗位的截图原件不可用。</p>}
   </section>
-  return <section className="campus-panel campus-form" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (!busy && !disabled) add(event.dataTransfer.files) }} onPaste={(event) => { if (!busy && !disabled && event.clipboardData.files.length) { event.preventDefault(); add(event.clipboardData.files) } }}>
+  return <section className="campus-panel campus-form" onDragOver={(event) => { event.preventDefault(); if (!busy && !disabled && !draft) setDragOver(true) }} onDragLeave={() => setDragOver(false)} onDrop={(event) => { event.preventDefault(); setDragOver(false); if (!busy && !disabled) add(event.dataTransfer.files) }} onPaste={(event) => { if (!busy && !disabled && event.clipboardData.files.length) { event.preventDefault(); add(event.clipboardData.files) } }}>
     <p>最多 5 张 / 10MB，先调整顺序再读取。只保存为自己的岗位草稿。</p>
-    <label>添加岗位截图<input type="file" multiple accept="image/png,image/jpeg,image/webp" disabled={disabled || busy || Boolean(draft)} onChange={(event) => { add(event.target.files); event.target.value = '' }} /></label>
+    <div className={`campus-upload-zone${dragOver ? ' is-dragover' : ''}`}>
+      <label className="campus-upload-label">
+        <span className="campus-upload-head">
+          <span className="campus-upload-icon" aria-hidden="true"><UploadCloudArt /></span>
+          <span className="campus-upload-title">添加岗位截图</span>
+        </span>
+        <input className="campus-file-input" type="file" multiple accept="image/png,image/jpeg,image/webp" disabled={disabled || busy || Boolean(draft)} onChange={(event) => { add(event.target.files); event.target.value = '' }} />
+      </label>
+      <p className="campus-upload-hint">支持点击选择、拖拽图片到此框，或直接按 Ctrl+V 粘贴截图（PNG / JPEG / WEBP）。</p>
+    </div>
     <RequestError error={error} />{note && <p role="status">{note}</p>}
     <ol className="job-image-list">{images.map((image, index) => <li key={image.id}><figure>{image.url ? <img src={image.url} alt={`岗位截图 ${index + 1}`} /> : <p>这张原图不可用，可丢弃导入后更换文件。</p>}<figcaption>截图 {index + 1}</figcaption></figure><div className="campus-actions"><button type="button" disabled={busy || disabled || lockedOrder || index === 0} onClick={() => move(index, -1)}>上移</button><button type="button" disabled={busy || disabled || lockedOrder || index === images.length - 1} onClick={() => move(index, 1)}>下移</button><button type="button" disabled={busy || disabled || lockedOrder} onClick={() => { URL.revokeObjectURL(image.url); urls.current.delete(image.url); setImages((current) => current.filter((row) => row.id !== image.id)); setSelected('') }}>删除这张</button></div></li>)}</ol>
     <div className="campus-actions">{(!draft || draft.canContinue) && <button type="button" className="primary" disabled={busy || disabled || !images.length} onClick={extract}>{busy ? '正在读取截图…' : draft ? '继续读取已收到的截图' : '读取这些截图'}</button>}{(draft || images.length > 0) && <button type="button" disabled={busy || disabled} onClick={() => { clearImages(); setDraft(null); setSelected(''); setNote('已关闭当前截图，服务器收到的导入仍可找回。') }}>关闭当前截图</button>}{draft && <button type="button" disabled={busy || disabled} onClick={discard}>丢弃这组截图与原件</button>}</div>
