@@ -1,3 +1,41 @@
+# [1.277.0](https://github.com/zgyj4532/career-sprout/compare/v1.276.0...v1.277.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **backend:** support Node 20/22 snapshot testing and bump backend CI node version ([63d5058](https://github.com/zgyj4532/career-sprout/commit/63d50583e2e6dc99974d400469d27ca8ac6d71cc))
+* **deploy:** optimize gateway worker for Cloudflare free tier and /gateway route ([c6a5346](https://github.com/zgyj4532/career-sprout/commit/c6a5346208c59e247cbc852fb39d8211151e9f4e))
+* **gateway:** support HEAD requests for health and models endpoints ([0cd7ac8](https://github.com/zgyj4532/career-sprout/commit/0cd7ac82c1e908da291d376dc967eb77ebde7747))
+* **readme:** serve README generator API from the deployed Worker gateway ([0e22664](https://github.com/zgyj4532/career-sprout/commit/0e22664d7e5e6d4e3c0f4e697cf52aeadd372aea))
+* **security:** multi-tenant scoping on d1 delete, filename sanitization, and path traversal guards ([e883265](https://github.com/zgyj4532/career-sprout/commit/e88326561b56b0a7923ecaa27deae85316ba245c))
+
+
+### Features
+
+* add comprehensive resume parser with bidirectional markdown and structured data mapping ([2a87f6d](https://github.com/zgyj4532/career-sprout/commit/2a87f6d19eb92c6188ffbb04dd6fe7572347e54f))
+* add layout reset functionality and enhance portfolio editing experience ([c614256](https://github.com/zgyj4532/career-sprout/commit/c61425668f61bd3b73b2b75a6c31a1fb5396a408))
+* **ai:** configure Cloudflare Workers AI as default AI provider across platform ([552e3a4](https://github.com/zgyj4532/career-sprout/commit/552e3a4e0eb7e4dd6e7cd5426152476a35ca5e46))
+* complete cloudflare d1, imagekit, and custom portfolio deployment ([9d69b73](https://github.com/zgyj4532/career-sprout/commit/9d69b733b17714b21ad0d76c356d8a3e3b03465f))
+* **db:** application packets migration and documentation ([ba3a4b0](https://github.com/zgyj4532/career-sprout/commit/ba3a4b0cae326c21587a2eb10c71f1cb049ab7f7))
+* Enhance portfolio templates with user data isolation and improved email handling ([6224461](https://github.com/zgyj4532/career-sprout/commit/622446137ad6f4b55449b1ddaf03f7d89d154591))
+* enhance security scan workflow and improve test script execution ([e403922](https://github.com/zgyj4532/career-sprout/commit/e4039229bebcc7a7c9f5b4159ee704acab31cfc6))
+* enhance Wireframe World template with new animations and layout; update worker configuration for Cloudflare integration ([295a770](https://github.com/zgyj4532/career-sprout/commit/295a770645c10a7527a2028b45a8d7711da54cab))
+* enhance worker tests with model discovery and validation scenarios ([a585ad2](https://github.com/zgyj4532/career-sprout/commit/a585ad2e1db8218ed078856ec4624fce8d2b403a))
+* **extension:** score listings against the master profile before saving ([6bd0a33](https://github.com/zgyj4532/career-sprout/commit/6bd0a337cc16303e8242d7933d56d53030db5d8a))
+* **frontend:** application packets workspace, career profile, message composer ([841ab8e](https://github.com/zgyj4532/career-sprout/commit/841ab8ee26f40f7d09eeb0bfd1aa21f2d1f120a2))
+* **gateway:** configure default AI provider to OpenRouter with platform key ([f7cfad7](https://github.com/zgyj4532/career-sprout/commit/f7cfad749e1ed33a9544082d370b8534b2b42437))
+* integrate Supabase authentication and subscription management ([de28206](https://github.com/zgyj4532/career-sprout/commit/de2820663d4b39418daed945ed7a6596aee31106))
+* **jobs:** application packets API with career profile and jobs tracking ([52ad69e](https://github.com/zgyj4532/career-sprout/commit/52ad69e679d7d1bd12f0394e71ec47937ae6662e))
+* **portfolio:** add implementations for Academic Scholar, Creative Agency, and remaining templates ([88a9af7](https://github.com/zgyj4532/career-sprout/commit/88a9af73ca32afd77e0af502d3b9a1ca948c009e))
+* **portfolio:** add smoke tests and template refinements ([06b4bcf](https://github.com/zgyj4532/career-sprout/commit/06b4bcfc9dceec284e291ce8b8526276de515ba6))
+* **portfolio:** complete Acrylic Windows portfolio template implementation ([8a1adae](https://github.com/zgyj4532/career-sprout/commit/8a1adaeee6422b73ea48c0047b20f7e193097654))
+* **portfolio:** complete Advent Calendar portfolio template implementation ([b52e8b5](https://github.com/zgyj4532/career-sprout/commit/b52e8b5cc5affedb1ef27436e728fd236954b41c))
+* **portfolio:** implement Coral Reef template and bump workflow to Node 22 ([ac5e646](https://github.com/zgyj4532/career-sprout/commit/ac5e646b45f5e582f256c0eff862724adfb7fd07))
+* **readme:** add eight career-focused profile templates ([2426b27](https://github.com/zgyj4532/career-sprout/commit/2426b278ca8d989c246f3a1c9978b775e776cc1d))
+* **readme:** add eight new profile README templates ([3bfd7a8](https://github.com/zgyj4532/career-sprout/commit/3bfd7a84b0f0d61767fbd736438fe5305096d745))
+* **resume-import:** add AI-first resume import with local parser fallback ([f030c0d](https://github.com/zgyj4532/career-sprout/commit/f030c0d005e0bda39974df00b1e3ac277e76c938))
+* unify platform with Cloudflare AI gateway, Supabase data layer, and Portfolio Studio ([da5a9b2](https://github.com/zgyj4532/career-sprout/commit/da5a9b2a6583f38b85c34ec8e70089aedb4bd9e1))
+
 ## [1.291.1](https://github.com/anurag3407/career-pilot/compare/v1.291.0...v1.291.1) (2026-11-30)
 
 
