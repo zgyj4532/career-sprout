@@ -267,3 +267,37 @@ Completed reachable import, screenshot jobs, resume safety and novice recovery w
 ### Status
 
 [OK] **Completed**
+
+
+## Session 10: 双账号与教师端全深度验收、扫描版 PDF 生产闭环及 Issue #1 如实结项关闭
+<!-- trellis-session: v=2 fp=5f45e00a3aae22f3 -->
+
+**Date**: 2026-12-22
+**Task**: 双账号与教师端全深度验收、扫描版 PDF 生产闭环及 Issue #1 如实结项关闭
+**Branch**: `main`
+
+### Summary
+
+在 28a83514 生产环境完成 Kaze 双正式账号隔离、教师端班级邀请/辅导互评/AI 定向简历批量 ZIP 导出/退班即时撤回授权全链路实测，补齐零文字层扫描版 PDF 导入（qwen3.5-ocr + VISION_UNVERIFIED）至 2 题正式面试 available-v1 归一化评分反馈及原生 window.confirm（离开保护/简历删除/退班撤回）闭环证据，按诚实验收规范更新并关闭 GitHub Issue #1。
+
+### Main Changes
+
+- 完成教师与学生双正式 Clerk 账号跨账号 404/403 隔离及教师端班级入班授权、师生辅导互评、自动 AI 定向简历、92,578 字节 PK ZIP 导出与退班即时撤回全深度实证归档
+- 在线上实测零文字层扫描版 PDF 离线渲染 + 百炼 qwen3.5-ocr + VISION_UNVERIFIED 核对持久化、2 题正式中文面试 available-v1 缺失维度归一化出分及简历删除原生确认框（取消保留 + 确认删除 + 历史面试保留）
+- 沉淀真实浏览器原生确认框异步拦截与诚实验收边界规范至 verification.md，如实标注线下新手试用与物理真机为 NOT_RUN 后关闭 GitHub Issue #1
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `cd0c5fdf` | docs(acceptance): 补完 Kaze 双账号线上业务闭环、跨账号隔离与教师端匹配实测记录 |
+| `75786a1a` | docs(acceptance): 补齐教师端班级入班、辅导互评、批量 ZIP 导出与退班撤回全链路实证 |
+| `dda604c1` | docs(acceptance): 补齐线上扫描版 PDF 导入、2 题正式面试反馈与简历删除确认框实证 |
+
+### Testing
+
+- [OK] 线上生产环境（28a83514）双正式账号、教师端全子项、扫描版 PDF 至正式面试出分及三类原生 window.confirm 100% 实测通过
+
+### Status
+
+[OK] **Completed**

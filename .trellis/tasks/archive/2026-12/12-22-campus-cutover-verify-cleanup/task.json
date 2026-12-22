@@ -15,12 +15,18 @@
   "branch": "fix/dockerfile-umask-permissions",
   "base_branch": "main",
   "worktree_path": null,
-  "commit": null,
+  "commit": "dda604c1",
   "pr_url": null,
   "subtasks": [],
   "children": [],
   "parent": null,
-  "relatedFiles": [],
-  "notes": "",
+  "relatedFiles": [
+    "backend/Dockerfile.campus",
+    "frontend/Dockerfile.campus",
+    "frontend/retain-career-sprout-assets.sh",
+    "docs/CAREER_SPROUT_DOCKER_DEPLOYMENT.md",
+    ".trellis/spec/project/campus-phase1/verification.md"
+  ],
+  "notes": "28a83514 生产切流、服务器清理（释放 7.16GB）、Kaze 双账号与教师端全深度闭环、零文字层扫描版 PDF 导入至 2 题正式面试 available-v1 反馈与原生确认框验收全部完成，GitHub Issue #1 已如实结项关闭（线下新手试用与额外真机留痕按主理人决议标记 NOT_RUN）。",
   "meta": {}
 }

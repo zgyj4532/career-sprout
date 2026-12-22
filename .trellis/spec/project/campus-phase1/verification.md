@@ -338,6 +338,7 @@ Applies whenever modifying `backend/Dockerfile.campus`, `frontend/Dockerfile.cam
 
 - Build-time non-root gate under `umask 077`: backend `uid=1000` loads `src/campusServer.js` module graph (`typeof startCampusServer === 'function'`); frontend `uid=101` reads `speed.png`, repairs simulated `0700`/`0600` legacy volume entries via `50-retain-career-sprout-assets.sh` (`>= 25` files present), and writes to `/var/cache/nginx`.
 - Post-cutover HTTPS `GET` entity & MIME checks covering `/career-sprout` (308), HTML routes, current hashed JS/CSS, previous-release retained hashed JS **and** CSS, `/career-sprout/speed.png` (`image/png`), `/api/health` (`200`), and unauthenticated `/api/user-profiles/me` (`401`).
+- Real-browser production acceptance (BrowserMCP / logged-in Clerk profile): intercept native `window.confirm` dialogs asynchronously via `pending.list()` + `pending.resolve(id, { choice: 'dismiss' | 'accept' })` (triggering the click promise without awaiting before resolving), use glob URL patterns (`waitForURL('**/path/**')`) across VM realms, wait for form-save state to settle (`expect(fileInput).toBeEnabled()`) before `setInputFiles` when parent dirty/busy locks gate child panels, and keep waived offline human/handset items explicitly marked `NOT_RUN` rather than converting viewport checks into `PASS`.
 
 ### 7. Wrong vs Correct
 
