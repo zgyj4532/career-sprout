@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend guidelines entry and pre-development checklist"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "Campus build isolation boundary"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Campus CSS layers, eb-sheet isolation, accessibility and form rules"}
+{"file": ".trellis/tasks/12-22-campus-frontend-ui-redesign/research/ui-defect-and-design-audit.md", "reason": "Root-cause audit of 4 UI bugs and design skills mapping"}

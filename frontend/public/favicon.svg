@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="sprout-bg" x1="3" y1="2" x2="29" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#228868" />
+      <stop offset="100%" stop-color="#12533E" />
+    </linearGradient>
+    <linearGradient id="sprout-leaf" x1="15" y1="7" x2="25" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#C8F0DF" stop-opacity="0.9" />
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="8.5" fill="url(#sprout-bg)" />
+  <rect x="2" y="2" width="28" height="28" rx="8" stroke="#FFFFFF" stroke-opacity="0.2" />
+  <path d="M7.5 23.8C10.4 22.2 13.3 22.4 16 24C18.7 22.4 21.6 22.2 24.5 23.8" stroke="#CBECE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 23.6V12.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
+  <path d="M16 13.2C16.2 8.7 20.1 6.2 24.8 6.8C25.1 11.4 22.1 15.1 16 13.2Z" fill="url(#sprout-leaf)" fill-opacity="0.3" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 16.2C15.6 12.6 12.3 10.6 8.1 11.2C7.8 14.9 10.5 17.8 16 16.2Z" fill="#FFFFFF" fill-opacity="0.18" stroke="#E4F7EE" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="14.2" cy="7.2" r="1.35" fill="#DDF7EA" />
+</svg>

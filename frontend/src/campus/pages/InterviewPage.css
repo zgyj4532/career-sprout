@@ -85,6 +85,10 @@
     line-height: 1.35;
   }
 
+  .interview-prep-page .campus-fieldset {
+    padding-block: 10px 18px;
+  }
+
   .interview-prep-page .interview-prep-overview {
     display: grid;
     min-width: 0;
@@ -95,7 +99,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--mobile-gap);
-    padding: var(--mobile-gap) 0;
+    padding: 12px 4px;
     text-align: start;
     border: 0;
     border-bottom: 1px solid var(--line);

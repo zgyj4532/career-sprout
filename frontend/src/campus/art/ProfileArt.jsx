@@ -1,13 +1,13 @@
 const motifs = {
-  personal: <><rect x="5" y="3.5" width="14" height="17" rx="2" /><path d="M9 3.5v17M3.5 8h3m-3 4h3m-3 4h3m5.5-8h4m-4 4h4" /></>,
-  experiences: <><path d="M4 18h5a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h6m2 7V3l5 2.5L16 8" /><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none" /></>,
-  skills: <><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h7m4 0h7m-11-1h4v3h-4z" /></>,
-  materials: <path d="M7 13V3.5h7l3 3V13m-3-9.5v3h3M9.5 9.5h5M5.5 11 3 15v4a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 19v-4l-2.5-4M3 15h6l1 2h4l1-2h6" />,
+  personal: <><rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="currentColor" fillOpacity="0.12" /><path d="M8.8 3.5v17M3.5 8h2.5m-2.5 4h2.5m-2.5 4h2.5m5.8-7.5h4.2m-4.2 4h3.2" /></>,
+  experiences: <><path d="M4.5 18.5h5a2.8 2.8 0 0 0 0-5.6H8.2a2.8 2.8 0 0 1 0-5.6h5.8" /><path d="M16 12V3.5l4.8 2.4L16 8.3Z" fill="currentColor" fillOpacity="0.2" /><path d="M16 12V3.5" /><circle cx="4.5" cy="18.5" r="1.6" fill="currentColor" stroke="none" /></>,
+  skills: <><rect x="3" y="7.5" width="18" height="12.5" rx="2.5" fill="currentColor" fillOpacity="0.12" /><path d="M8.5 7.5V5.8a1.8 1.8 0 0 1 1.8-1.8h3.4a1.8 1.8 0 0 1 1.8 1.8v1.7M3 12.8h7m4 0h7m-11-1.2h4v2.6h-4z" /></>,
+  materials: <><path d="M7 13V3.5h7l3.2 3.2V13" fill="currentColor" fillOpacity="0.1" /><path d="M14 3.5v3.2h3.2M9.5 9.5h5M5.2 11.5 3 15.2V19a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 19v-3.8l-2.2-3.7M3 15.2h6l1.1 1.8h3.8l1.1-1.8h6" /></>,
 }
 
 export function ProfileMotif({ view }) {
   return (
-    <svg className="profile-nav-motif" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg className="profile-nav-motif" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {motifs[view]}
     </svg>
   )
@@ -15,72 +15,62 @@ export function ProfileMotif({ view }) {
 
 function Notebook() {
   return <>
-    <path d="M22 69C17 55 31 30 48 23c19-8 34-1 54-2 26-2 43 11 39 30-4 24-31 34-61 37-31 3-53-2-58-19Z" fill="currentColor" fillOpacity=".07" stroke="none" />
-    <path d="M18 68l6-1m-3 11 6-2m93-51 5-2m0 7 5-2" opacity=".35" />
-    <g transform="rotate(-8 73 50)">
-      <rect x="40" y="19" width="63" height="67" rx="6" fill="currentColor" fillOpacity=".18" stroke="none" />
-      <rect x="37" y="15" width="63" height="67" rx="6" fill="var(--card)" />
-      <path d="M50 15v67" opacity=".7" />
-      <path d="M34 29h9m-9 14h9m-9 14h9m-9 14h9" strokeWidth="2.5" />
-      <rect x="58" y="26" width="32" height="30" rx="3" fill="currentColor" fillOpacity=".08" stroke="none" />
-      <path d="M72 51c0-8 3-13 8-17m-7 10c-6 0-9-3-10-7 6 0 10 2 10 7Zm3-5c0-6 4-9 9-9-1 5-4 8-9 9Z" />
-      <path d="M59 64h29m-29 6h20" opacity=".48" />
-      <path d="M95 81v10l-4-3-4 3V81" fill="var(--warn)" fillOpacity=".22" stroke="var(--warn)" />
+    <path d="M20 68C16 52 30 28 50 21c20-7 36-1 55-2 24-1 40 12 36 30-4 22-29 33-59 36-30 3-56-1-62-17Z" fill="currentColor" fillOpacity=".09" stroke="none" />
+    <g transform="rotate(-6 74 50)">
+      <rect x="41" y="19" width="62" height="66" rx="7" fill="currentColor" fillOpacity=".15" stroke="none" />
+      <rect x="37" y="15" width="62" height="66" rx="7" fill="var(--card)" />
+      <path d="M49 15v66" opacity=".45" />
+      <path d="M34 28h7m-7 14h7m-7 14h7m-7 14h7" strokeWidth="2" />
+      <rect x="56" y="25" width="34" height="30" rx="4" fill="currentColor" fillOpacity=".1" stroke="none" />
+      <path d="M73 50v-9" />
+      <path d="M73 42c.4-5 4.2-7.8 9.2-7 .4 4.8-3 8.6-9.2 7Z" fill="currentColor" fillOpacity=".24" />
+      <path d="M73 45c-.5-3.6-3.8-5.6-7.8-5-.3 3.8 2.3 6.6 7.8 5Z" fill="currentColor" fillOpacity=".15" />
+      <path d="M57 63h30m-30 6h20" opacity=".48" />
+      <path d="M91 15v13l-3.5-2.5L84 28V15" fill="currentColor" fillOpacity=".22" />
     </g>
-    <path d="m112 74 16-34a3.7 3.7 0 0 1 6.7 3.1l-16 34-9 7Z" fill="var(--card)" stroke="var(--warn)" />
-    <path d="m112 74 6.7 3.1m7.5-33.4 6.7 3.1m-22 33.8 3.1 1.5" stroke="var(--warn)" />
+    <path d="m112 73 15-33a3.5 3.5 0 0 1 6.4 2.9l-15 33-8.4 6.5Z" fill="var(--card)" />
+    <path d="m112 73 6.4 2.9m6.8-31.8 6.4 2.9" opacity=".65" />
   </>
 }
 
 function MilestoneTrail() {
   return <>
-    <path d="M16 65c3-14 22-16 34-27 17-16 25-23 46-20 23 3 45 12 48 31 4 24-20 36-53 38-28 2-81 8-75-22Z" fill="currentColor" fillOpacity=".08" stroke="none" />
-    <g opacity=".28">
-      <path d="M22 61c9-7 25-8 34-17s13-17 28-17c7 0 13 3 18 5M24 67c11-8 24-5 36-16s13-16 25-16c4 0 7 1 10 2M80 80c10-13 15-15 27-15s21-2 29-11m-44 27c6-7 11-9 19-9s15-2 21-7" />
-      <path d="m39 48 1-6m0 2 4-3M131 46l2-7m-1 4 5-2m-5 3-3-4" />
-    </g>
-    <path d="M32 77C46 71 55 82 67 73c16-12 5-20 24-26 16-5 29-2 30-20" strokeWidth="2.5" strokeDasharray=".1 5.4" />
-    <circle cx="32" cy="77" r="4.5" fill="var(--card)" />
-    <circle cx="67" cy="73" r="5" fill="var(--card)" />
-    <circle cx="91" cy="47" r="5" fill="var(--card)" />
-    <circle cx="91" cy="47" r="1.5" fill="currentColor" stroke="none" />
-    <path d="M121 30V12c8-4 12 5 19 0l-4 9c-6 2-8-5-15-2" fill="var(--warn)" fillOpacity=".19" stroke="var(--warn)" />
+    <path d="M16 65c3-14 22-17 35-28 17-15 26-21 47-18 22 3 43 12 46 30 4 23-20 35-53 37-28 2-80 8-75-21Z" fill="currentColor" fillOpacity=".09" stroke="none" />
+    <path d="M28 75c14-5 24 4 37-5 15-10 7-20 25-26 15-5 28-2 30-19" strokeWidth="2" strokeDasharray="3 4.5" />
+    <circle cx="28" cy="75" r="4.5" fill="var(--card)" />
+    <circle cx="65" cy="70" r="5" fill="var(--card)" />
+    <circle cx="90" cy="44" r="5.5" fill="var(--card)" />
+    <circle cx="90" cy="44" r="2" fill="currentColor" stroke="none" />
+    <path d="M120 33V13" strokeWidth="1.8" />
+    <path d="M120 14c7-3 11 4 18 0l-3.5 8.5c-5.5 2-8-4-14.5-1.5Z" fill="currentColor" fillOpacity=".22" />
+    <path d="M44 43c.3-4.2 3.4-6.4 7.4-5.8.3 4-2.3 7.2-7.4 5.8Z" fill="currentColor" fillOpacity=".16" />
   </>
 }
 
 function Toolkit() {
   return <>
-    <path d="M20 64c6-11 9-26 25-32 14-6 26 1 42-3 24-7 49-2 54 13 8 23-18 44-51 45-31 1-81-3-70-23Z" fill="currentColor" fillOpacity=".08" stroke="none" />
-    <path d="M22 78c20 6 98 11 120-6" opacity=".22" />
-    <path d="M35 55l7-13h74l9 13Z" fill="var(--paper)" />
-    <g transform="rotate(-25 54 41)" stroke="var(--warn)">
-      <rect x="47" y="17" width="14" height="46" rx="1.5" fill="var(--card)" />
-      <path d="M47 23h6m-6 6h4m-4 6h6m-6 6h4m-4 6h6m-6 6h4" />
-    </g>
-    <path d="M77 58V35c-7-4-9-11-4-17l4 8 6-1 3-8c7 4 6 14-1 18v23Z" fill="var(--accent-ink)" />
-    <path d="m96 57 9-32 6-6 2 8-9 32m1-34 8 2" fill="var(--card)" stroke="var(--warn)" />
-    <rect x="34" y="51" width="92" height="30" rx="6" fill="var(--card)" />
-    <path d="M34 61h92v14a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6Z" fill="currentColor" fillOpacity=".17" stroke="none" />
-    <path d="M34 61h92m-83 11h18m38 0h18" opacity=".55" />
-    <rect x="71" y="57" width="18" height="10" rx="2" fill="var(--accent-ink)" />
-    <path d="M76 62h8" />
+    <path d="M20 64c6-11 10-26 26-32 14-5 26 1 42-3 23-6 47-2 52 13 8 22-18 43-51 44-31 1-80-3-69-22Z" fill="currentColor" fillOpacity=".09" stroke="none" />
+    <rect x="35" y="45" width="88" height="36" rx="7" fill="var(--card)" />
+    <path d="M35 57h88v17a7 7 0 0 1-7 7H42a7 7 0 0 1-7-7Z" fill="currentColor" fillOpacity=".12" stroke="none" />
+    <path d="M63 45v-7a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v7" />
+    <path d="M35 57h88" opacity=".6" />
+    <rect x="70" y="52" width="18" height="10" rx="3" fill="var(--card)" />
+    <path d="M75 57h8" />
+    <path d="M51 35c.3-4.8 4-7.4 8.8-6.7.3 4.6-2.8 8.2-8.8 6.7Z" fill="currentColor" fillOpacity=".2" />
   </>
 }
 
 function DocumentTray() {
   return <>
-    <path d="M18 61c0-17 17-30 40-31 19-1 29-10 49-5 22 5 40 21 35 37-4 19-27 26-62 26-34 0-62-8-62-27Z" fill="currentColor" fillOpacity=".08" stroke="none" />
-    <path d="M25 82c22 6 90 10 111-5" opacity=".22" />
-    <path d="m33 63 12-19h67l14 19-20 9H52Z" fill="currentColor" fillOpacity=".16" />
-    <rect x="68" y="18" width="39" height="47" rx="3" transform="rotate(11 88 42)" fill="var(--paper)" />
-    <g transform="rotate(-8 73 42)">
-      <path d="M53 18a3 3 0 0 1 3-3h25l12 12v37H53Z" fill="var(--card)" />
-      <path d="M81 15v12h12m-31 7h22m-22 7h18m-18 7h21" />
+    <path d="M18 61c0-17 17-30 40-31 19-1 29-10 49-5 22 5 40 21 35 37-4 19-27 26-62 26-34 0-62-8-62-27Z" fill="currentColor" fillOpacity=".09" stroke="none" />
+    <rect x="69" y="18" width="38" height="46" rx="4" transform="rotate(9 88 41)" fill="var(--subtle)" />
+    <g transform="rotate(-6 72 42)">
+      <path d="M52 18a4 4 0 0 1 4-4h24l12 12v36H52Z" fill="var(--card)" />
+      <path d="M80 14v12h12m-30 7h21m-21 7h17m-17 7h20" opacity=".68" />
     </g>
-    <path d="M33 63h29l5 7h24l5-7h30v13a6 6 0 0 1-6 6H39a6 6 0 0 1-6-6Z" fill="var(--card)" />
-    <path d="M33 67h27l5 7h28l5-7h28v9a6 6 0 0 1-6 6H39a6 6 0 0 1-6-6Z" fill="currentColor" fillOpacity=".13" stroke="none" />
-    <path d="M120 29v16m-5-5 5 5 5-5" stroke="var(--warn)" strokeWidth="2" />
-    <path d="M23 51h7m-3.5-3.5v7m103 2h6" opacity=".42" />
+    <path d="M33 62h29l5 7h24l5-7h30v13a6 6 0 0 1-6 6H39a6 6 0 0 1-6-6Z" fill="var(--card)" />
+    <path d="M33 67h28l5 7h26l5-7h29v8a6 6 0 0 1-6 6H39a6 6 0 0 1-6-6Z" fill="currentColor" fillOpacity=".12" stroke="none" />
+    <path d="M120 27v15m-4.5-4.5L120 42l4.5-4.5" strokeWidth="1.85" />
   </>
 }
 
@@ -92,9 +82,9 @@ export function ProfileIllustration({ view }) {
     <svg className="profile-illustration" viewBox="0 0 160 102" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <Scene />
       <g className="profile-entry-dots" fill="currentColor" stroke="none">
-        <circle cx="25" cy="36" r="2" />
-        <circle cx="111" cy="17" r="2.6" />
-        <circle cx="139" cy="57" r="1.8" />
+        <circle cx="26" cy="36" r="2" />
+        <circle cx="112" cy="17" r="2.5" />
+        <circle cx="138" cy="56" r="1.8" />
       </g>
     </svg>
   )

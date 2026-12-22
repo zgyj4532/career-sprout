@@ -8,6 +8,7 @@ import SharingControls from '../components/SharingControls'
 import ClassMembership from '../components/ClassMembership'
 import SectionPolish from '../components/SectionPolish'
 import ImportPanel from '../components/ImportPanel'
+import CampusDatePicker from '../components/CampusDatePicker'
 import useMobileWorkspaceView from '../hooks/useMobileWorkspaceView'
 import useUnsavedWork from '../hooks/useUnsavedWork'
 import { mobileWorkspaceViewDestination, parseMobileWorkspaceView } from '../mobileWorkspaceViews'
@@ -178,14 +179,16 @@ export default function ProfilePage() {
     if (category === view && (!isMobile || leaf === panel)) revealField(field, native)
     else {
       pendingInvalidField.current = { field, native }
-      navigate(destination(category, leaf), { state: { revealProfileField: true } })
+      navigate(destination(category, leaf), { state: { revealProfileField: true }, flushSync: true })
     }
   }, [isMobile, view, panel, destination, navigate])
   useLayoutEffect(() => {
     const field = serverInvalidField.current
     if (busy || malformed || !field) return
     serverInvalidField.current = null
-    if (field.isConnected) reveal(field, false)
+    queueMicrotask(() => {
+      if (field.isConnected) reveal(field, false)
+    })
   }, [busy, malformed, reveal])
   function submit(event) {
     event?.preventDefault()
@@ -313,7 +316,7 @@ export default function ProfilePage() {
       </div>
       <div data-profile-view="personal" data-profile-panel="availability" hidden={!panelVisible('availability')}>
       <section className="profile-section-card"><h2>可实习时间</h2>
-      <details className="campus-tool profile-accordion-item" open={isMobile || undefined}><summary>可实习时间（不确定可留空）</summary><div className="campus-grid">{[['startDate', '最早开始'], ['endDate', '可持续到']].map(([key, label]) => <label key={key}>{label}<input name={`availability.${key}`} type="date" value={student.availability?.[key] || ''} onChange={(event) => setStudent((current) => ({ ...current, availability: { ...current.availability, [key]: event.target.value || null } }))} /></label>)}</div>
+      <details className="campus-tool profile-accordion-item" open={isMobile || undefined}><summary>可实习时间（不确定可留空）</summary><div className="campus-grid">{[['startDate', '最早开始'], ['endDate', '可持续到']].map(([key, label]) => <CampusDatePicker key={key} label={label} name={`availability.${key}`} value={student.availability?.[key] || ''} disabled={busy} onChange={(val) => setStudent((current) => ({ ...current, availability: { ...current.availability, [key]: val || null } }))} />)}</div>
       <label>每周可投入天数<input name="availability.daysPerWeek" type="number" min="1" max="7" value={student.availability?.daysPerWeek ?? ''} onChange={(event) => setStudent((current) => ({ ...current, availability: { ...current.availability, daysPerWeek: event.target.value ? Number(event.target.value) : null } }))} /></label>
       </details>
       </section>
@@ -326,8 +329,8 @@ export default function ProfilePage() {
         </nav> : <p>暂无经历记录。</p>}
       </>}
       {isMobile && panel && recordIndex < 0 && <p role="status">这条经历已移除或不存在。</p>}
-      {student.experiences.map((row, index) => <fieldset className="campus-panel" key={row.id} data-profile-view="experiences" data-profile-panel={experiencePanel(row.id)} hidden={!panelVisible(experiencePanel(row.id))}><legend>{experienceTitle(row, index)}</legend>
-        <div className="campus-grid"><label>名称<input name={`experiences.${index}.title`} required maxLength={150} value={row.title || ''} onChange={(event) => updateExperience(index, 'title', event.target.value)} /></label><label>进展<select name={`experiences.${index}.state`} value={row.state || 'completed'} onChange={(event) => updateExperience(index, 'state', event.target.value)}><option value="idea">想法，尚未开始</option><option value="in_progress">正在做</option><option value="completed">已完成</option></select></label><label>类型<select name={`experiences.${index}.kind`} value={row.kind} onChange={(event) => updateExperience(index, 'kind', event.target.value)}>{Object.entries(EXPERIENCE_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
+      {student.experiences.map((row, index) => <article className="campus-panel campus-form" role="group" aria-labelledby={`profile-exp-heading-${row.id}`} key={row.id} data-profile-view="experiences" data-profile-panel={experiencePanel(row.id)} hidden={!panelVisible(experiencePanel(row.id))}><strong id={`profile-exp-heading-${row.id}`} className="profile-exp-heading" hidden={Boolean(panel)}>{experienceTitle(row, index)}</strong>
+        <div className="profile-exp-meta-grid"><label>名称<input name={`experiences.${index}.title`} required maxLength={150} value={row.title || ''} onChange={(event) => updateExperience(index, 'title', event.target.value)} /></label><label>进展<select name={`experiences.${index}.state`} value={row.state || 'completed'} onChange={(event) => updateExperience(index, 'state', event.target.value)}><option value="idea">想法，尚未开始</option><option value="in_progress">正在做</option><option value="completed">已完成</option></select></label><label>类型<select name={`experiences.${index}.kind`} value={row.kind} onChange={(event) => updateExperience(index, 'kind', event.target.value)}>{Object.entries(EXPERIENCE_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
         {row.state === 'idea' && <p>这还是设想，不会作为已完成经历或技能证据加入简历。</p>}
         {row.sourceConversationId && <p>来源：已确认的交流回答 <Link to={`/history/${row.sourceConversationId}`}>查看来源</Link></p>}
         {row.fullText?.trim() || ![row.context, row.actions, row.result].some((value) => value?.trim()) && row.fullText !== undefined ? <label>{row.state === 'idea' ? '想法原文' : '完整经历（不会被精简稿替换）'}<textarea name={`experiences.${index}.fullText`} maxLength={100000} value={row.fullText || ''} onChange={(event) => updateExperience(index, 'fullText', event.target.value)} /></label> : [['context', '背景或想解决什么'], ['actions', row.state === 'idea' ? '打算尝试什么' : '你实际做了什么'], ['result', !row.state || row.state === 'completed' ? '实际结果或学到什么' : '目前已发生的结果（没有可留空）']].map(([key, label]) => <label key={key}>{label}<textarea name={`experiences.${index}.${key}`} maxLength={key === 'actions' ? 3000 : 2000} value={row[key] || ''} onChange={(event) => updateExperience(index, key, event.target.value)} /></label>)}
@@ -335,7 +338,7 @@ export default function ProfilePage() {
         {row.state !== 'idea' && <SectionPolish source={row.fullText || [row.context, row.actions, row.result].filter(Boolean).join('\n')} maxLength={3000} disabled={busy} onAdopt={(value) => { setStudent((current) => ({ ...current, experiences: current.experiences.map((item) => item.id === row.id ? { ...item, fullText: item.fullText || [item.context, item.actions, item.result].filter(Boolean).join('\n'), brief: value, useConcise: true } : item) })); setPolishedView(experiencePanel(row.id)) }} />}
         {row.brief !== undefined && <details className="profile-accordion-item"><summary>精简稿{row.useConcise ? ' · 简历和面试采用此稿' : ' · 未采用'}</summary><label>可选精简稿（完整经历仍保留）<textarea name={`experiences.${index}.brief`} maxLength={3000} value={row.brief} onChange={(event) => updateExperience(index, 'brief', event.target.value)} /></label><label className="campus-check"><input name={`experiences.${index}.useConcise`} type="checkbox" checked={Boolean(row.useConcise)} onChange={(event) => updateExperience(index, 'useConcise', event.target.checked)} />在简历与面试中使用精简稿（完整经历仍保留）</label></details>}
         {isMobile && polishedView === experiencePanel(row.id) && <p role="status">已采纳到输入框，尚未保存。</p>}
-        <button type="button" onClick={() => removeExperience(index)}>移除这段经历</button></fieldset>)}
+        <button type="button" onClick={() => removeExperience(index)}>移除这段经历</button></article>)}
       {(!isMobile || !panel) && <button className="btn-dashed-add" type="button" disabled={student.experiences.length >= 30} onClick={addExperience}>添加课程、社团或项目经历</button>}
       {!isMobile && polishedView?.startsWith('experience:') && <p role="status">已采纳到输入框，尚未保存。</p>}
       </div>
@@ -349,10 +352,13 @@ export default function ProfilePage() {
       <label>其他原文材料（奖项、证书、联系方式等）<textarea name="otherMaterials" maxLength={20000} value={student.otherMaterials || profile.otherMaterials || ''} onChange={(event) => { setStudent((current) => ({ ...current, otherMaterials: event.target.value })); setField('otherMaterials', event.target.value) }} /></label>
       </div>
       </div>
-      <div className="profile-save-group" hidden={!showActions}>
-      <p className="profile-save-scope">一次保存所有栏目的修改。</p>
-      <div className="profile-form-actions"><button className="primary btn-primary-green" type="submit">{saving ? '正在保存…' : '保存档案与成长材料'}</button>
-      <button className="btn-secondary-outline" type="button" disabled={!dirty} onClick={() => { if (window.confirm('放弃当前未保存的档案编辑？已导入的原件不会被丢弃。')) load() }}>放弃本次档案编辑</button></div>
+      <div className={`profile-save-bar${dirty ? ' is-dirty' : ''}`} hidden={!showActions}>
+      <div className="profile-save-meta">
+        <span className="profile-save-dot" aria-hidden="true" />
+        <p className="profile-save-scope">{dirty ? '尚有未保存的档案修改 · 一次保存所有栏目。' : '一次保存所有栏目的修改。'}</p>
+      </div>
+      <div className="profile-form-actions"><button className="btn-secondary-outline" type="button" disabled={!dirty} onClick={() => { if (window.confirm('放弃当前未保存的档案编辑？已导入的原件不会被丢弃。')) load() }}>放弃本次档案编辑</button>
+      <button className="primary btn-primary-green" type="submit">{saving ? '正在保存…' : '保存档案与成长材料'}</button></div>
       </div>
     </fieldset></form>}
     {panel === 'basics' && <Link className="profile-mobile-row" to={importDestination} state={{ openProfileUpload: true }}>上传已有简历，导入档案</Link>}

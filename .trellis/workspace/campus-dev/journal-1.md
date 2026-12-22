@@ -301,3 +301,26 @@ Completed reachable import, screenshot jobs, resume safety and novice recovery w
 ### Status
 
 [OK] **Completed**
+
+
+## Session 11: 职芽编辑室全站视觉、品牌SVG、定制日历与交互重构
+<!-- trellis-session: v=2 fp=81c465456bc44c93 -->
+
+**Date**: 2026-12-22
+**Task**: 职芽编辑室全站视觉、品牌SVG、定制日历与交互重构
+**Branch**: `feat/botanical-editorial-ui-redesign`
+
+### Summary
+
+重构校园端全站职芽编辑室视觉令牌与层叠样式，重绘标签页SVG图标、嫩芽徽章与页头插画，实现定制日历、拖拽上传区、兴趣交流弹窗与档案保存栏，清理index.html阻塞外链并完成25视图Chrome几何零违规自检
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `36fda206` | feat(campus): 重构职芽编辑室全站视觉、品牌SVG、定制日历与弹窗上传交互 |
+| `1a6de759` | docs(spec): 沉淀职芽编辑室样式层权重、无障碍分组与定制控件规范 |
+
+### Status
+
+[OK] **Completed**

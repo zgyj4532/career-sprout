@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { campusData, campusFetch, downloadBlob } from '../api'
+import { UploadCloudArt } from '../art/Decor'
 import ImportConfirm from './ImportConfirm'
 import RequestError from './RequestError'
 import useUnsavedWork from '../hooks/useUnsavedWork'
@@ -19,6 +20,7 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
   const [resumeTitle, setResumeTitle] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [dragOver, setDragOver] = useState(false)
   const [note, setNote] = useState('')
   const [refreshPending, setRefreshPending] = useState(false)
   const disabled = parentDisabled || refreshPending
@@ -128,7 +130,19 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
   }
   const saved = draft?.saved || draft?.status === 'saved'
   return <section className={onViewResumes ? 'campus-form' : 'campus-panel campus-form'}>{!onViewResumes && <button type="button" aria-expanded={expanded || Boolean(draft)} disabled={Boolean(draft)} onClick={() => setExpanded((value) => !value)}>导入简历{draftTotal ? ` · ${draftTotal} 份记录` : ''}</button>}
-    <div hidden={!onViewResumes && !expanded && !draft}><p>支持文字型或扫描版 PDF（扫描识别最多 5 页）、DOCX 和图片。</p><label>上传已有简历<input type="file" accept=".pdf,.docx,image/png,image/jpeg,image/webp" disabled={disabled || busy} onChange={(event) => { upload(event.target.files?.[0]); event.target.value = '' }} /></label></div>
+    <div hidden={!onViewResumes && !expanded && !draft}>
+      <p>支持文字型或扫描版 PDF（扫描识别最多 5 页）、DOCX 和图片。</p>
+      <div className={`campus-upload-zone${dragOver ? ' is-dragover' : ''}`} onDragOver={(event) => { event.preventDefault(); if (!disabled && !busy) setDragOver(true) }} onDragLeave={() => setDragOver(false)} onDrop={(event) => { event.preventDefault(); setDragOver(false); if (!disabled && !busy) upload(event.dataTransfer.files?.[0]) }}>
+        <label className="campus-upload-label">
+          <span className="campus-upload-head">
+            <span className="campus-upload-icon" aria-hidden="true"><UploadCloudArt /></span>
+            <span className="campus-upload-title">上传已有简历</span>
+          </span>
+          <input className="campus-file-input" type="file" accept=".pdf,.docx,image/png,image/jpeg,image/webp" disabled={disabled || busy} onChange={(event) => { upload(event.target.files?.[0]); event.target.value = '' }} />
+        </label>
+        <p className="campus-upload-hint">点击按钮选择文件，或将 PDF / DOCX / 图片直接拖入此处（单文件不超过 10MB）。</p>
+      </div>
+    </div>
     <RequestError error={error} onRetry={() => list().catch(setError)} />{note && <p role="status">{note}</p>}{busy && !draft && <p role="status">正在处理导入，请保留页面…</p>}
     {refreshPending && <div className="campus-actions"><p role="alert">导入或恢复已完成，但档案页面刷新失败。请只刷新档案，无需再次导入。</p><button type="button" disabled={busy} onClick={retryProfileRefresh}>只重试刷新档案</button></div>}
     {draft && <><ImportConfirm key={draft.id} profileMode={profileMode} draft={draft} result={result} onChange={setResult} decisions={decisions} onDecision={(id, value) => setDecisions((current) => ({ ...current, [id]: value }))} resumeId={resumeId} onResume={(id) => { setResumeId(id); setResumeTitle(draft.resumeChoices.find((row) => row.id === id)?.title || '') }} resumeTitle={resumeTitle} onTitle={setResumeTitle} onSave={(skipIssues) => act('confirm', { result, decisions, ...(resumeId ? { resumeId } : { resumeTitle }), skipIssues })} onContinue={() => { if (draft.status === 'save_unknown' || draft.status === 'saving') act('confirm'); else if (canLeave()) act('continue') }} onSource={source} busy={busy} disabled={disabled} />

@@ -3,6 +3,54 @@
   gap: 16px;
 }
 
+.jobs-surface-card,
+.jobs-editor-card {
+  padding: 24px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--tone-radius-lg, 18px);
+  background: var(--card);
+  box-shadow: var(--tone-shadow-card);
+}
+
+.jobs-editor-card .campus-fieldset {
+  gap: 16px;
+}
+
+.jobs-editor-card .campus-fieldset > legend {
+  margin-bottom: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.jobs-editor-card .jobs-requirements {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--subtle);
+}
+
+.jobs-editor-card .jobs-requirements[open] {
+  padding-bottom: 16px;
+}
+
+.jobs-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.jobs-editor-footer .primary {
+  min-width: 148px;
+}
+
 .jobs-board-bar {
   display: flex;
   flex-wrap: wrap;
@@ -34,10 +82,10 @@
   align-items: center;
   gap: 8px 20px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 13px 14px;
   text-align: start;
   border: 0;
-  border-radius: var(--tone-radius-md, 10px);
+  border-radius: var(--tone-radius-md, 11px);
   background: transparent;
   box-shadow: none;
 }
@@ -62,18 +110,26 @@
   font-size: 13.5px;
 }
 
+.jobs-row-status {
+  padding: 2px 9px;
+  border-radius: var(--tone-radius-pill, 9999px);
+  background: var(--subtle);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
 .jobs-row-arrow {
   color: var(--faint);
 }
 
 .campus .jobs-page .jobs-row:hover:not(:disabled) .jobs-row-arrow {
-  color: var(--ink);
+  color: var(--accent-text);
 }
 
 .jobs-page .jobs-empty-state {
   margin: 0;
-  padding: 20px 16px;
-  border-radius: var(--tone-radius-md, 10px);
+  padding: 22px 18px;
+  border-radius: 12px;
   background: var(--subtle);
   border: 0;
   text-align: start;
@@ -101,6 +157,11 @@
 }
 
 @media (max-width: 767px) {
+  .jobs-surface-card,
+  .jobs-editor-card {
+    padding: 18px 16px;
+  }
+
   .jobs-page > .campus-workspace-heading {
     display: block;
   }
@@ -127,12 +188,13 @@
   }
 
   .jobs-page .jobs-task > [type='submit'] {
-    justify-self: start;
+    justify-self: stretch;
+    width: 100%;
   }
 
   .jobs-page .jobs-requirements {
     border: 0;
-    padding: 0;
+    padding: 10px 12px;
   }
 
   .jobs-page > p > a {
@@ -149,6 +211,7 @@
 
   .jobs-row-status {
     grid-row: 2;
+    justify-self: start;
   }
 
   .jobs-row-arrow {
