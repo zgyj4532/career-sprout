@@ -1,25 +1,28 @@
-# Kaze 真实浏览器双账号线上闭环验收报告（已脱敏）
+# Kaze 真实浏览器双账号与教师端全深度线上闭环验收报告（已脱敏）
 
-**执行时间**：2026-12-22 03:20 ~ 12:12 (UTC+8)  
+**执行时间**：2026-12-22 03:20 ~ 13:35 (UTC+8)  
 **线上版本**：`28a8351404747b591d03ce6d046a2a06e5e94320`（`https://crayzamb.cloud/career-sprout`）  
-**测试环境**：Kaze BrowserMCP（用户真实 Chrome 桌面窗口，视口实测 `1300px` 宽）
+**测试环境**：Kaze BrowserMCP（用户真实浏览器桌面窗口，视口实测 `1300px` 宽）
 
 ---
 
-## 1. 全量分项验收矩阵（双账号 100% 闭环 PASS）
+## 1. 全量分项验收矩阵（双账号 + 教师端全深度子项 100% PASS）
 
 | 验收项目 | 状态 | 实测证据摘要（均已去除邮箱原文、OTP、UID 与邀请 Token） |
 |---|---|---|
-| 正式账号 A（教师授权账号）Clerk 邮箱验证码登录 | **PASS** | 通过 Clerk `factor-one` 邮箱一次性验证码完成真实线上会话登录，顶栏显示 `已登录`、`退出登录` 与服务端 `CAMPUS_TEACHER_UIDS` 授权入口 `教师荐才`（`/career-sprout/teacher`）。 |
-| 正式账号 B（学生账号）Clerk 注册与正式会话登录 | **PASS** | 用户在可见浏览器界面点击通过 Clerk `/register/protect-check` 验证并完成邮箱验证后成功建立正式学生会话（`authMode: "clerk"`, `isSignedIn: true`, `isTeacher: false`）。 |
-| 跨账号私有资源隔离与教师角色越权拦截 | **PASS** | 1. 账号 B 请求账号 A 拥有的私有导入草稿 `GET /api/campus/imports/6af164fc4d8d1ffd056f0073` 严格返回 **`404`**（零路径或字节泄露）；<br>2. 账号 B 访问 `/career-sprout/teacher` 显示无权限提示，调用 `GET /api/campus/teacher/classes` 严格返回 **`403 TEACHER_REQUIRED`**；<br>3. 账号 B 查看 `GET /api/campus/jobs` (`200`) 可正常读取账号 A 发布的公开岗位 `前端开发实习生`（`status: "published"`）。 |
-| 学生端核心业务闭环（简历保存 + DeepSeek AI 润色 + 无头 Chromium 中文 PDF 导出） | **PASS** | 账号 B 在 `/career-sprout/resume` 创建并保存简历（测试数据），触发线上 DeepSeek `AI 润色建议` 返回 `核对后再采纳`（未自动覆盖编辑器原文，`editorNotAutoOverwritten: true`）；调用 `/api/resumes/:id/download` 实测 `USER node` (`uid=1000`) 容器内无头 Chromium + `fonts-noto-cjk` 导出真实中文 PDF（`status: 200`, `application/pdf`, `92,243` bytes, 魔数 `%PDF-`）。 |
-| 双账号原生 `window.confirm` 未保存离开保护（`UnsavedWorkProvider.jsx:17-22`） | **PASS** | 在账号 A（`/profile` -> `/jd`）与账号 B（`/resume` -> `/jd`）分别制造未保存脏状态后跨 `pathname` 切换导航，均真实触发浏览器原生 `confirm` 对话框（`此页还有未保存的内容。离开会放弃这些编辑，是否继续？`）：<br>1. `dismiss`（取消）：保持原 URL 且未保存草稿 100% 保留；<br>2. `accept`（确定）：正常放行路由跳转。 |
-| 教师端外壳复用、班级邀请创建与双账号授权荐才匹配闭环（第 2、5 项） | **PASS** | 1. `/career-sprout/teacher` 复用 `CampusApp.jsx` 校园外壳与 Tone UI v12（`#f7f7f5` / `#1a7e64`，`overflow: false`），成功创建测试班级 `职芽生产验收班-1928` 并生成 7 天有效邀请码；<br>2. 学生账号 B 在 `/career-sprout/profile?view=materials` 读取 `/api/campus/teachers` (`200`, `count: 1`)，通过 UI `明确授权这位教师` 授予荐才权限，并针对公开岗位生成及确认定向简历（`targetId: 6b29f818be8a817a19ead794`, `approved: true`, `revision: 1`）；<br>3. 顺序切回教师账号 A 在 `/career-sprout/teacher` 选择该岗位，实时匹配出账号 B 及其已确认定向稿，同时准确执行独立授权不静默扩大边界（`timeStatus: "unknown"` 下展示 `此学生仅有原独立授权，仍需学生确认定向稿且时间符合要求才能导出；该授权未扩大` 并禁用越界勾选）。 |
-| 附带检出项（P2 外部配置提示）：Clerk Google OAuth 按钮 | **INFO / P2_CONFIG** | 登录/注册页点击 `使用 Google 继续` 时报 `Missing required parameter: client_id`（Clerk 生产实例开启了 Google Social Connection 但未配置自定义 Google OAuth Client ID；邮箱密码与邮箱验证码通道均正常可用）。 |
+| 正式账号 A（教师授权账号）与账号 B（学生账号）Clerk 正式会话 | **PASS** | 双账号均通过线上 Clerk `pk_live_` 真实认证登录；账号 A 具备 `CAMPUS_TEACHER_UIDS` 教师权限（`isTeacher: true`），账号 B 为普通学生身份（`isTeacher: false`）。 |
+| 跨账号私有资源隔离与教师角色越权拦截 | **PASS** | 1. 账号 B 请求账号 A 私有导入草稿 `GET /api/campus/imports/6af164fc4d8d1ffd056f0073` 严格返回 **`404`**；<br>2. 账号 B 访问 `/career-sprout/teacher` 显示无权限守卫，直调 `GET /api/campus/teacher/classes` 严格返回 **`403 TEACHER_REQUIRED`**；<br>3. 账号 B 查询 `GET /api/campus/jobs` (`200`) 正常可见账号 A 发布的公开岗位 `前端开发实习生`（`status: "published"`）。 |
+| 学生端核心业务闭环（简历保存 + DeepSeek AI 润色 + 无头 Chromium 中文 PDF 导出） | **PASS** | 账号 B 在 `/career-sprout/resume` 保存简历并触发线上 DeepSeek `AI 润色建议`，返回 `核对后再采纳`（未自动覆盖编辑器原文）；调用 `/api/resumes/:id/download` 在 `USER node` (`uid=1000`) 后端容器内通过 `/usr/bin/chromium` + `fonts-noto-cjk` 实测导出真实中文 PDF（`200 application/pdf`, `92,243` bytes, 魔数 `%PDF-`）。 |
+| 双账号原生 `window.confirm` 未保存离开保护（`UnsavedWorkProvider.jsx:17-22`） | **PASS** | 在账号 A（`/profile` -> `/jd`）与账号 B（`/resume` -> `/jd`）制造未保存修改后跨 `pathname` 跳转，均真实触发浏览器原生 `confirm`（`此页还有未保存的内容。离开会放弃这些编辑，是否继续？`）：`dismiss` 保持原页且草稿不丢失，`accept` 正常放行跳转。 |
+| 教师端外壳复用与 Tone UI v12 布局（验收第 5 项） | **PASS** | `/career-sprout/teacher` 复用 `CampusApp.jsx` 校园外壳与主导航，`.tone-app` 令牌（`#f7f7f5` / `#1a7e64`）生效，桌面及 `390px/360px` 移动端均 `overflow: false`。 |
+| 班级邀请一次确认入班与荐才授权（验收第 2 项 · 子项 1） | **PASS** | 教师创建 `职芽生产验收班-深度补测` 并生成 7 天邀请码；学生账号 B 在 `/career-sprout/profile?view=materials` 输入邀请码点击 `查看邀请`，完整展示共享范围、AI 定向简历荐才用途及「这不是对全部个人数据的授权。退出立即撤回本班授权」声明，一次点击 `同意以上用途并加入班级` 成功入班（`已加入班级；你可以随时退出。`）。 |
+| 班级学情展示与师生辅导建议互评闭环（深度子项 2） | **PASS** | 教师选择该班级查看 `当前班级 1 人` 及学生技能/经历/岗位差距卡片（零联系方式或原始面试泄露），写入并保存 `给学生的辅导建议`；切回学生账号 B 在 `辅导建议与反馈` 实时看到教师建议，填写 `我的反馈` 并保存成功（`反馈已保存。`）。 |
+| 班级授权自动 AI 生成定向简历 + 批量导出 ZIP（验收第 2 项 · 深度子项 3a） | **PASS** | 教师选择岗位 `前端开发实习生` 后无需学生二次确认，自动调用 DeepSeek 为入班学生生成 `班级授权生成稿`（可展开 `查看本次生成的定向稿与变化`，自动勾选 `下载所选定向简历（1/20）`）；实测 `POST /api/campus/teacher/jobs/:id/export` 返回 **`200 OK`、真实 ZIP 压缩包 `92,578` bytes（魔数 `50 4b 03 04` / `PK\x03\x04`，清单 `[{ item: 1, file: "resume-01-r1.pdf", revision: 1, status: "included" }]`）**。 |
+| 学生退班即时撤回授权、保留个人辅导历史与独立授权互不干扰边界（验收第 2 项 · 深度子项 3b） | **PASS** | 1. 学生点击 `退出班级并撤回授权` 触发原生 `confirm`（`退出后该班级带来的授权立即撤回...其他独立授权和其他班级不受影响`），确认后立即退班，**学生本人仍可继续查看自己的历史辅导记录**，且此前授予的原独立授权未被误删；<br>2. 切回教师号核验：班级立即变为 `当前班级 0 人`（教师无法再读取退班学生学情），使用退班前生成的 `targetId: 6b2a04f0be8a817a19ead797` 再次请求 `/export` 被严格拒绝（`manifest: [{ item: 1, status: "unavailable" }]`），同时候选接口显示 `{ classConsent: false, legacyConsent: true }` 且在 `timeStatus: "unknown"` 下保持「原独立授权未扩大」禁选边界。 |
+| 附带检出项（P2 外部配置提示）：Clerk Google OAuth 按钮 | **INFO / P2_CONFIG** | 登录/注册页点击 `使用 Google 继续` 报 `Missing required parameter: client_id`（Clerk 生产实例开启了 Google Social Connection 但尚未填入自定义 Google OAuth Client ID；邮箱密码与邮箱验证码通道正常可用）。 |
 
 ---
 
 ## 2. 真实性与脱敏声明
 
-- 全部验收证据均来自 `https://crayzamb.cloud/career-sprout`（`28a8351404747b591d03ce6d046a2a06e5e94320`）真实 Clerk `pk_live_` 双账号会话；写入的测试班级、岗位与简历均明确标注为合成测试数据。
+- 全部验收结果均来自线上 `28a8351404747b591d03ce6d046a2a06e5e94320` 生产环境真实双账号操作；测试班级、岗位、简历与辅导记录均明确标注为合成测试数据，报告及临时目录未保留任何邀请码或会话凭据。
