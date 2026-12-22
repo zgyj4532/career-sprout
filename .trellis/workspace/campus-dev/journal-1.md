@@ -243,3 +243,27 @@ Completed reachable import, screenshot jobs, resume safety and novice recovery w
 ### Status
 
 [OK] **Completed**
+
+
+## Session 9: 后端与前端容器权限硬化、28a83514 生产切流验收及服务器空间清理
+<!-- trellis-session: v=2 fp=b87af402e941ad17 -->
+
+**Date**: 2026-12-22
+**Task**: 后端与前端容器权限硬化、28a83514 生产切流验收及服务器空间清理
+**Branch**: `fix/dockerfile-umask-permissions`
+
+### Summary
+
+修复 umask 077 下前后端校园镜像 0600 权限与 Alpine BusyBox cp -nR 保留资产跳过缺陷，完成五卷静止加密备份及隔离恢复验证并切流上线 28a83514，执行 Kaze 教师端/离开保护实测与 Neon+Claude+OMP GPT 三模型并行盲测，显式清理 zgyjserver 退役镜像与缓存释放 7.16GB 空间。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `49e6cd8e` | fix(deploy): 硬化前后端校园镜像与资产保留脚本在 umask 077 下的非 root 读取权限 |
+| `28a83514` | fix(deploy): 修复 Alpine BusyBox cp -nR 在目标目录已存在时跳过静态资产保留的问题 |
+| `8ed97ac2` | docs(deploy): 记录 28a83514 生产切流与清理实况并沉淀容器权限及 BusyBox 保留资产规范 |
+
+### Status
+
+[OK] **Completed**
