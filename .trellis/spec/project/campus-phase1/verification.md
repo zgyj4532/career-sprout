@@ -300,3 +300,46 @@ Applies when changing PDF resume parsing (`importDocument.js`, `importLimits.js`
 
 Wrong: `pdfjs.getDocument({ data: nodeBuffer })`, holding `tryAcquireHeavyWork()` + open Chromium tabs during external DashScope OCR fetches, or re-running OCR on already-persisted `vision_unverified` pages during `/continue`.
 Correct: convert `Uint8Array.from(bytes)` for bundled `pdf.js`, render only `status === 'partial'` pages offline under `setRequestInterception(true)` and close Chromium + `releaseHeavyWork()` immediately, then checkpoint each page's `vision_unverified` text + `VISION_UNVERIFIED` issue to MongoDB as OCR completes.
+
+
+## Container umask 077 non-root readability and Alpine BusyBox asset retention (2026-12-22)
+
+### 1. Scope / Trigger
+
+Applies whenever modifying `backend/Dockerfile.campus`, `frontend/Dockerfile.campus`, `frontend/retain-career-sprout-assets.sh`, `deploy/career-sprout/compose.yml`, or off-host WSL release packaging and cleanup scripts.
+
+### 2. Signatures
+
+- `backend/Dockerfile.campus`: runs runtime process as `USER node` (`uid=1000`); copies `/app/{package.json,package-lock.json,.npmrc}` and `/app/src`.
+- `frontend/Dockerfile.campus` + `/docker-entrypoint.d/50-retain-career-sprout-assets.sh`: master entrypoint runs as `root`, worker processes run as `nginx` (`uid=101`), persistent volume `career-sprout-production-frontend-assets` mounts at `/var/cache` (sharing parent mount with `/var/cache/nginx` temp buffers).
+
+### 3. Contracts
+
+- **`umask 077`-immune image trees**: Detached Git worktrees created under restrictive shell `umask 077` check out tracked files as mode `0600`. Docker `COPY` preserves host file modes and defaults ownership to `root:root`. Both campus Dockerfiles MUST normalize file readability (`0644` / `a+r`) and directory traversal (`0755` / `a+X`) inside the image without relying on `# syntax=docker/dockerfile:1.14` remote BuildKit frontends (`COPY --chown=node:node --chmod=0644` + `RUN chmod -R u=rwX,go=rX /app/src` on backend; `RUN chmod -R a+rX /usr/share/nginx/html/career-sprout /etc/nginx/conf.d/default.conf /etc/career-sprout` on frontend).
+- **Alpine BusyBox `cp -nR` directory-merge pitfall**: In `nginx:1.28-alpine` (BusyBox `cp`), `cp -nR /src/assets/. /var/cache/career-sprout/assets/` checks whether the destination directory `.` already exists and, under `-n` (no-clobber), silently skips copying the entire directory (`0` files copied). `retain-career-sprout-assets.sh` MUST iterate entries (`for entry in /usr/share/nginx/html/career-sprout/assets/*; do [ -e "$entry" ] || continue; cp -nR "$entry" /var/cache/career-sprout/assets/; done`), set `umask 022`, and scope `chmod -R a+rX` strictly to `/var/cache/career-sprout` (with `chmod 0755 /var/cache`), NEVER recursively changing ownership/permissions of sibling `/var/cache/nginx` upload/proxy buffers.
+- **Cross-engine image identity & safe tag cleanup**: WSL Docker 29+ (containerd image store) reports manifest digest as `.Id`, whereas `overlay2` graphdriver reports config JSON digest as `.Id`. Cross-host preflight equivalence MUST compare `Architecture`, `RootFS.Layers`, and `Config.{User,Entrypoint,Cmd,Labels}` rather than raw `.Id` strings. Cleanup MUST remove retired releases strictly via explicit `docker rmi <repo>:<tag>` (never `-f`, never by Image ID, never `docker system prune` or `down -v`) after verifying off-host `release-checksums-*.sha256` copies.
+
+### 4. Validation & Error Matrix
+
+| Condition | Observable result |
+| --- | --- |
+| `COPY package.json` from `umask 077` worktree without `--chown`/`--chmod` | Backend crash loop: `Cannot read package config /app/package.json: permission denied` under `USER node` |
+| `frontend/public/speed.png` copied as `0600 root:root` | Nginx worker (`uid=101`) returns `403 Forbidden` on `/career-sprout/speed.png` |
+| BusyBox `cp -nR src/. dst/` when `dst` already exists | `0` files retained in `/var/cache/career-sprout/assets`; previous-release lazy chunks return `404` after cutover |
+| Recursive `chown`/`chmod` on entire `/var/cache` mount | Corrupts `/var/cache/nginx/{client_temp,proxy_temp}` write permissions for `uid=101` large uploads/ZIP exports |
+
+### 5. Good / Base / Bad Cases
+
+- **Good**: Build detached worktree under `umask 077`, verify `find ... \( -type d -not -perm -005 -o -type f -not -perm -004 \)` returns empty (capturing `find` exit status before testing emptiness), verify `su -s /bin/sh nginx` reads both `speed.png` and retained `/var/cache/career-sprout/assets/*` while writing `/var/cache/nginx/probe`.
+- **Base**: Build script and remote unpack script set top-level `umask 022` (keeping `umask 077` inside private-secret subshells) and normalize bind-mounted `compose.yml`/`nginx.conf` (`0644`) and `mongo-init.sh` (`0755`).
+- **Bad**: Piping `find ... | wc -l` (masking `find` traversal failures), using `cp -nR assets/. dst/` on Alpine BusyBox, or stopping Redis after `SAVE` while `frontend`/`backend` are still accepting live writes.
+
+### 6. Tests Required
+
+- Build-time non-root gate under `umask 077`: backend `uid=1000` loads `src/campusServer.js` module graph (`typeof startCampusServer === 'function'`); frontend `uid=101` reads `speed.png`, repairs simulated `0700`/`0600` legacy volume entries via `50-retain-career-sprout-assets.sh` (`>= 25` files present), and writes to `/var/cache/nginx`.
+- Post-cutover HTTPS `GET` entity & MIME checks covering `/career-sprout` (308), HTML routes, current hashed JS/CSS, previous-release retained hashed JS **and** CSS, `/career-sprout/speed.png` (`image/png`), `/api/health` (`200`), and unauthenticated `/api/user-profiles/me` (`401`).
+
+### 7. Wrong vs Correct
+
+Wrong: `COPY package.json ./` without mode normalization, `cp -nR /usr/share/nginx/html/career-sprout/assets/. /var/cache/career-sprout/assets/` on Alpine BusyBox, or `docker rmi -f <image_id>` when reused `mongo`/`redis` tags share that Image ID.
+Correct: `COPY --chown=node:node --chmod=0644 package.json package-lock.json .npmrc ./` + `RUN chmod -R u=rwX,go=rX /app/src`, per-entry `for entry in .../assets/*; do cp -nR "$entry" ...; done` + scoped `chmod -R a+rX /var/cache/career-sprout`, and explicit `docker rmi <repo>:<retired_tag>` without `-f`.
