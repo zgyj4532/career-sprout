@@ -40,6 +40,48 @@
 
 * lazy load campus routes and interaction animation ([096d0ea](https://github.com/zgyj4532/career-sprout/commit/096d0ea6275a99480db476094f0cda8842a39d9b))
 
+# [1.277.0](https://github.com/zgyj4532/career-sprout/compare/v1.276.0...v1.277.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* **auth:** canonicalize stale Clerk signup hash links ([81b7d14](https://github.com/zgyj4532/career-sprout/commit/81b7d14cacaaf90c5e10a90ff26b539ff8dd620a))
+* **auth:** keep expired Clerk continuations inside the app ([e568791](https://github.com/zgyj4532/career-sprout/commit/e56879168be649d1374b20d4db65c84c8c957af3))
+* **auth:** support Clerk Protect and router-managed authentication ([5d6baac](https://github.com/zgyj4532/career-sprout/commit/5d6baac7285303e7343676579c29f3b612a342cb))
+* **auth:** use official Clerk signup component ([6e88dc8](https://github.com/zgyj4532/career-sprout/commit/6e88dc88e61a71d3d363247b9d3d0f4dd9ee9fc3))
+* **deploy:** 修复 Alpine BusyBox cp -nR 在目标目录已存在时跳过静态资产保留的问题 ([28a8351](https://github.com/zgyj4532/career-sprout/commit/28a8351404747b591d03ce6d046a2a06e5e94320))
+* **deploy:** 切换后端校园镜像 Debian 软件源至 USTC 解决上游 SJTU 404 ([a5667a5](https://github.com/zgyj4532/career-sprout/commit/a5667a51adc0cf10f2960a7289aa4fc1f1824fda))
+* **deploy:** 硬化前后端校园镜像与资产保留脚本在 umask 077 下的非 root 读取权限 ([49e6cd8](https://github.com/zgyj4532/career-sprout/commit/49e6cd8ecc809c1d1d9af52acb4cdc99c59339d1))
+* initialize Mongo app user from mounted secret ([9946f38](https://github.com/zgyj4532/career-sprout/commit/9946f38b2d434f429e968c7bdaaff9f1d49e4df1))
+* isolate Mongo image build context ([16bab7a](https://github.com/zgyj4532/career-sprout/commit/16bab7a7cdc2f7ff9f7fe3d50b09e264450a2ad8))
+* localize Clerk registration and restore authentication navigation ([e1c6293](https://github.com/zgyj4532/career-sprout/commit/e1c6293adbc495720998eaf95e18ccc734f12e5d))
+* reject orphaned resume compression headings ([463e7d6](https://github.com/zgyj4532/career-sprout/commit/463e7d6b3962bb22d8bb3cbb5efa0455c7227907))
+* 精简面试文案并修正岗位空态和反馈配色 ([85b14ea](https://github.com/zgyj4532/career-sprout/commit/85b14eaace5e5344886eb2d1bde6755d7c036b22))
+
+
+### Features
+
+* add teacher portal and streamlined resume exports ([f8deb5f](https://github.com/zgyj4532/career-sprout/commit/f8deb5ffd6fff5be1f5f2ddc3b3a7c0f2b867e19))
+* add the campus portal, workspace, and interview room ([84f3018](https://github.com/zgyj4532/career-sprout/commit/84f301848039519c56191dc8ab9aa7edfad0e7d9))
+* add the repeatable WSL campus baseline ([c6ef071](https://github.com/zgyj4532/career-sprout/commit/c6ef071ef10060972204b4b611f3a7b31995a436))
+* **backend:** 升级日志gzip压缩排障、API降内存投影与多简历导入确认状态机 ([3fbd073](https://github.com/zgyj4532/career-sprout/commit/3fbd073629ef703e5bf4f3024eacff86e9835549))
+* **campus:** 基于 Tone UI v12.0 重构校园前端视觉界面与森林绿品牌体系 ([2581e59](https://github.com/zgyj4532/career-sprout/commit/2581e591b5f426c80a541b1e381499406e2fd851))
+* **campus:** 基于五智能体大一大二盲测重构全站傻瓜化防呆与三段式白话报错 ([2f7a69c](https://github.com/zgyj4532/career-sprout/commit/2f7a69c7860b9baf7eb04af305b83da5e25dd7b2))
+* **campus:** 重构职芽编辑室全站视觉、品牌SVG、定制日历与弹窗上传交互 ([36fda20](https://github.com/zgyj4532/career-sprout/commit/36fda20685656e34e25617919f92563a2689a004))
+* deliver durable imports and novice career workflows ([e23fdf1](https://github.com/zgyj4532/career-sprout/commit/e23fdf17ed92d9cb3a4ab159357511db45f6bd8c))
+* **import:** 支持扫描版与混合型 PDF 简历离线渲染及百炼 OCR 逐页可恢复识别 ([aece132](https://github.com/zgyj4532/career-sprout/commit/aece1323ec6f360c7ffc495e05beb32453af8640))
+* keep resume, interview, and archive APIs on the campus server ([6be38a2](https://github.com/zgyj4532/career-sprout/commit/6be38a2e036ea75b8f9ef0401f5967fb77a77af7))
+* package CareerSprout campus deployment ([0daec0e](https://github.com/zgyj4532/career-sprout/commit/0daec0e6e63d35aeb2f11afd33e6035a597f7b5a))
+* **resume:** 新增高密度 Builder 单页 A4 技术简历模板与校园版范例预览 ([8f47244](https://github.com/zgyj4532/career-sprout/commit/8f4724413af378aa1ebb628721f09e2429b2b096))
+* 切换大模型至 DeepSeek、接入百炼云端 OCR 并升级 7 场景简历润色 ([c5a74e5](https://github.com/zgyj4532/career-sprout/commit/c5a74e5254a57c47093792d82f2d8d9f99b0889e))
+* 完善职芽校园成长、语音简历与授权荐才流程 ([c55f193](https://github.com/zgyj4532/career-sprout/commit/c55f193009548158676a9c9b8b4401e04bd8fc37))
+* 重构职芽工作台与手机端交互 ([fee27bc](https://github.com/zgyj4532/career-sprout/commit/fee27bc8407302ba362b674336ab037a1601a2ff))
+
+
+### Performance Improvements
+
+* lazy load campus routes and interaction animation ([096d0ea](https://github.com/zgyj4532/career-sprout/commit/096d0ea6275a99480db476094f0cda8842a39d9b))
+
 # [1.277.0](https://github.com/zgyj4532/career-sprout/compare/v1.276.0...v1.277.0) (2026-12-22)
 
 
