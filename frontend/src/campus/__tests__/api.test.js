@@ -19,6 +19,8 @@ describe('campus HTTP boundary', () => {
     ['PDF_BUSY', 429, /PDF/],
     ['RESUME_TOO_LONG', 422, /精简/],
     ['EXPORT_BUSY', 429, /批量导出/],
+    ['REVISION_CONFLICT', 409, /另一个窗口|暂停保存/],
+    ['INVALID_ID', 400, /页面链接不完整/],
   ])('uses safe recovery for %s without exposing provider text', async (code, status, message) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status, headers: new Headers({ 'content-type': 'application/json' }), json: async () => ({ code, message: 'PRIVATE_PROVIDER_TEXT' }) }))
     const error = await campusFetch(code.startsWith('ASR_') ? '/api/interview/transcribe' : '/api/resumes/test/download').catch((failure) => failure)

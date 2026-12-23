@@ -51,6 +51,21 @@ it('renders the anonymized Editorial Builder showcase and applies skeleton into 
   expect(campusFetch.mock.calls.filter(([, opts]) => opts?.method === 'POST' || opts?.method === 'PUT')).toHaveLength(0)
 })
 
+it('lets zero-internship freshmen preview and apply the beginner starter template in one click', async () => {
+  render(<MemoryRouter initialEntries={['/resume']}><ResumePage /></MemoryRouter>)
+  await screen.findByLabelText('真实经历与简历正文')
+
+  fireEvent.click(screen.getByRole('button', { name: '模板与范例' }))
+  fireEvent.click(await screen.findByRole('button', { name: '看大一大二零实习范例' }))
+  expect(await screen.findByRole('heading', { name: '陈小芽' })).toBeVisible()
+
+  fireEvent.click(screen.getByRole('button', { name: '套用大一零实习入门模板' }))
+  const textarea = screen.getByLabelText('真实经历与简历正文')
+  expect(textarea).toBeVisible()
+  expect(textarea.value).toContain('课程作业与校内实践')
+  expect(screen.getByLabelText('简历标题')).toHaveValue('我的第一份简历草稿')
+})
+
 it('guards non-empty dirty editor before applying skeleton and live-previews current Markdown honestly', async () => {
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   const media = Object.assign(new EventTarget(), { matches: true })

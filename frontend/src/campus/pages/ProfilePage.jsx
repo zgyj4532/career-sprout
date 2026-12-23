@@ -355,7 +355,7 @@ export default function ProfilePage() {
       <div className={`profile-save-bar${dirty ? ' is-dirty' : ''}`} hidden={!showActions}>
       <div className="profile-save-meta">
         <span className="profile-save-dot" aria-hidden="true" />
-        <p className="profile-save-scope">{dirty ? '尚有未保存的档案修改 · 一次保存所有栏目。' : '一次保存所有栏目的修改。'}</p>
+        <p className="profile-save-scope">{dirty ? '尚有未保存的档案修改 · 点一次即可保存各栏目已填内容，空着的以后再补也不影响。' : '点一次即可保存各栏目已填好的内容，空着的地方不会拦住你。'}</p>
       </div>
       <div className="profile-form-actions"><button className="btn-secondary-outline" type="button" disabled={!dirty} onClick={() => { if (window.confirm('放弃当前未保存的档案编辑？已导入的原件不会被丢弃。')) load() }}>放弃本次档案编辑</button>
       <button className="primary btn-primary-green" type="submit">{saving ? '正在保存…' : '保存档案与成长材料'}</button></div>

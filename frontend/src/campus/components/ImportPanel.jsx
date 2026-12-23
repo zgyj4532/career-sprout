@@ -45,8 +45,9 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
   function receive(data) {
     if (data.id !== draft?.id) confirmation.current = null
     setDraft(data); setResult(data.result || null); setDecisions({})
-    setResumeId(data.resumeId || (data.resumeChoices?.length === 1 ? data.resumeChoices[0].id : ''))
-    setResumeTitle(data.resumeTitle || '导入的简历')
+    const defaultResume = data.resumeId || (data.resumeChoices?.length === 1 ? data.resumeChoices[0].id : data.resumeChoices?.length > 1 ? '__new__' : '')
+    setResumeId(defaultResume)
+    setResumeTitle(data.resumeTitle || data.filename?.replace(/\.[^.]+$/, '') || '导入的简历')
   }
   function canLeave() { return !dirty || window.confirm('放弃这次尚未保存的结果修改？原件和服务器上的整理结果仍保留。') }
   async function open(id) {
@@ -145,7 +146,7 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
     </div>
     <RequestError error={error} onRetry={() => list().catch(setError)} />{note && <p role="status">{note}</p>}{busy && !draft && <p role="status">正在处理导入，请保留页面…</p>}
     {refreshPending && <div className="campus-actions"><p role="alert">导入或恢复已完成，但档案页面刷新失败。请只刷新档案，无需再次导入。</p><button type="button" disabled={busy} onClick={retryProfileRefresh}>只重试刷新档案</button></div>}
-    {draft && <><ImportConfirm key={draft.id} profileMode={profileMode} draft={draft} result={result} onChange={setResult} decisions={decisions} onDecision={(id, value) => setDecisions((current) => ({ ...current, [id]: value }))} resumeId={resumeId} onResume={(id) => { setResumeId(id); setResumeTitle(draft.resumeChoices.find((row) => row.id === id)?.title || '') }} resumeTitle={resumeTitle} onTitle={setResumeTitle} onSave={(skipIssues) => act('confirm', { result, decisions, ...(resumeId ? { resumeId } : { resumeTitle }), skipIssues })} onContinue={() => { if (draft.status === 'save_unknown' || draft.status === 'saving') act('confirm'); else if (canLeave()) act('continue') }} onSource={source} busy={busy} disabled={disabled} />
+    {draft && <><ImportConfirm key={draft.id} profileMode={profileMode} draft={draft} result={result} onChange={setResult} decisions={decisions} onDecision={(id, value) => setDecisions((current) => ({ ...current, [id]: value }))} resumeId={resumeId} onResume={(id) => { setResumeId(id); if (id === '__new__') setResumeTitle(draft.filename?.replace(/\.[^.]+$/, '') || '新导入的简历'); else setResumeTitle(draft.resumeChoices.find((row) => row.id === id)?.title || '') }} resumeTitle={resumeTitle} onTitle={setResumeTitle} onSave={(skipIssues) => { const creatingNew = resumeId === '__new__' || !resumeId; act('confirm', { result, decisions, ...(creatingNew ? { ...(draft.resumeChoices?.length ? { createNew: true } : {}), resumeTitle: resumeTitle.trim() || '导入的简历' } : { resumeId }), skipIssues }) }} onContinue={() => { if (draft.status === 'save_unknown' || draft.status === 'saving') act('confirm'); else if (canLeave()) act('continue') }} onSource={source} busy={busy} disabled={disabled} />
       {draft.changes?.length > 0 && (!profileMode || (saved && draft.status !== 'restoring')) && <details><summary>这次保存改了什么</summary><ul>{draft.changes.map((change, index) => <li key={index}>{({ profile: '基本档案', student: '成长材料', resume: '简历' })[change.kind] || change.kind}：{change.changed ? change.created ? '新建' : '补充内容' : '保留原内容'}</li>)}</ul></details>}
       {profileMode && saved && !busy && !refreshPending && draft.status !== 'restoring' && <div className="campus-actions"><Link to="/profile">查看个人档案</Link><Link to="/profile?view=experiences">查看经历与想法</Link><Link to="/profile?view=skills">查看技能与其他材料</Link></div>}
       {saved && <div className="campus-actions">{onViewResumes ? <button type="button" onClick={onViewResumes}>去看简历</button> : <Link to="/resume">去看简历</Link>}<Link to="/interview">继续准备面试</Link><button type="button" disabled={busy || disabled} onClick={() => { if (window.confirm('恢复这次导入前的内容？如果之后有人工修改，系统会拒绝覆盖。')) act('restore') }}>恢复导入前的版本</button></div>}
