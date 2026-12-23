@@ -1,0 +1,161 @@
+{
+  "capturedAt": "2026-12-23T03:33:40.070Z",
+  "backendMemoryBefore": {
+    "pid": 2618,
+    "rssKb": 140876,
+    "rssMb": 137.57,
+    "vszKb": 1594376
+  },
+  "backendMemoryAfter": {
+    "pid": 2618,
+    "rssKb": 141556,
+    "rssMb": 138.24,
+    "vszKb": 1594376
+  },
+  "apiBenchmarks": [
+    {
+      "label": "health-1",
+      "url": "/api/health",
+      "status": 200,
+      "durationMs": 27.9,
+      "payloadBytes": 117
+    },
+    {
+      "label": "health-2",
+      "url": "/api/health",
+      "status": 200,
+      "durationMs": 20.01,
+      "payloadBytes": 117
+    },
+    {
+      "label": "campus-me",
+      "url": "/api/campus/me",
+      "status": 200,
+      "durationMs": 19.34,
+      "payloadBytes": 2370
+    },
+    {
+      "label": "campus-imports-list",
+      "url": "/api/campus/imports",
+      "status": 200,
+      "durationMs": 22.57,
+      "payloadBytes": 559
+    },
+    {
+      "label": "resumes-home-top1",
+      "url": "/api/resumes?sort=-lastModified&limit=1",
+      "status": 200,
+      "durationMs": 20.24,
+      "payloadBytes": 7484
+    },
+    {
+      "label": "resumes-list-all",
+      "url": "/api/resumes?sort=-lastModified&limit=20",
+      "status": 200,
+      "durationMs": 19.77,
+      "payloadBytes": 33881
+    },
+    {
+      "label": "campus-jobs-list",
+      "url": "/api/campus/jobs?limit=50",
+      "status": 200,
+      "durationMs": 18.16,
+      "payloadBytes": 46
+    },
+    {
+      "label": "interview-history",
+      "url": "/api/interview/history",
+      "status": 200,
+      "durationMs": 16.8,
+      "payloadBytes": 1852
+    }
+  ],
+  "sampleErrorResponses": [
+    {
+      "label": "resume-invalid-id",
+      "url": "/api/resumes/not-an-id",
+      "status": 400,
+      "response": {
+        "success": false,
+        "error": "编号格式不正确。",
+        "message": "编号格式不正确。",
+        "code": "INVALID_ID",
+        "requestId": "0d9c35b7-5595-4b14-a61e-a2b45cb3358b"
+      }
+    },
+    {
+      "label": "resume-not-found",
+      "url": "/api/resumes/507f1f77bcf86cd799439011",
+      "status": 404,
+      "response": {
+        "success": false,
+        "error": "内容不存在或不可访问。",
+        "message": "内容不存在或不可访问。",
+        "code": "REQUEST_FAILED",
+        "requestId": "5f7f338c-b264-46f6-b703-a2417efa6622"
+      }
+    },
+    {
+      "label": "resume-revision-conflict",
+      "url": "/api/resumes/6b2b4104a79aecfa747a2640",
+      "status": 409,
+      "response": {
+        "success": false,
+        "error": "简历已在其他页面更新，请保留当前内容并刷新。",
+        "message": "简历已在其他页面更新，请保留当前内容并刷新。",
+        "code": "REVISION_CONFLICT",
+        "requestId": "30380cb8-9723-401b-939e-31386387dc93"
+      }
+    },
+    {
+      "label": "job-validation-failed",
+      "url": "/api/campus/jobs",
+      "status": 400,
+      "response": {
+        "success": false,
+        "error": "请检查填写内容后重试。",
+        "message": "请检查填写内容后重试。",
+        "code": "VALIDATION_FAILED",
+        "requestId": "c940c59e-c7aa-4f60-8a56-760b09534d5f",
+        "details": [
+          {
+            "field": "company",
+            "code": "too_small"
+          },
+          {
+            "field": "title",
+            "code": "too_small"
+          },
+          {
+            "field": "description",
+            "code": "too_small"
+          }
+        ]
+      }
+    },
+    {
+      "label": "import-unsupported-type",
+      "url": "/api/campus/imports",
+      "status": 415,
+      "response": {
+        "success": false,
+        "error": "只接受 PDF（含扫描版）、DOCX、PNG、JPEG 或 WEBP。",
+        "message": "只接受 PDF（含扫描版）、DOCX、PNG、JPEG 或 WEBP。",
+        "code": "IMPORT_TYPE",
+        "requestId": "6857e612-bbb1-4e08-a8d6-ab9cba8b50c8"
+      }
+    },
+    {
+      "label": "interview-invalid-id",
+      "url": "/api/interview/bad-id",
+      "status": 400,
+      "response": {
+        "success": false,
+        "error": "请检查填写内容后重试。",
+        "message": "请检查填写内容后重试。",
+        "code": "REQUEST_FAILED",
+        "requestId": "759cc063-0c91-4bf1-bc8f-eb0e578bbe0a"
+      }
+    }
+  ]
+}
