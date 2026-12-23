@@ -1,0 +1,6 @@
+{"file": ".trellis/spec/project/campus-phase1/verification.md", "reason": "Cross-layer campus API, CAS, import, discovery confirmation, and safety contracts"}
+{"file": ".trellis/spec/project/campus-phase1/wsl-local.md", "reason": "WSL runtime, loopback auth, and diagnostics redaction rules"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Botanical Editorial Studio CSS isolation, accessibility, error rendering, and AI adoption rules"}
+{"file": ".trellis/spec/frontend/state-management.md", "reason": "Dirty editor guards, mobile panel transitions, and recoverable save operations"}
+{"file": ".trellis/spec/frontend/type-safety.md", "reason": "HTTP envelopes, safe validation projections, and CampusApiError contracts"}
+{"file": ".trellis/tasks/12-23-multi-agent-novice-blindtest-ux/research/codebase-and-runtime-audit.md", "reason": "Verified backend memory/latency hotspots, logging gaps, and 5-agent probe results"}

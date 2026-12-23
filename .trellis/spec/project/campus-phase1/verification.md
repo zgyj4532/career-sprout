@@ -344,3 +344,53 @@ Applies whenever modifying `backend/Dockerfile.campus`, `frontend/Dockerfile.cam
 
 Wrong: `COPY package.json ./` without mode normalization, `cp -nR /usr/share/nginx/html/career-sprout/assets/. /var/cache/career-sprout/assets/` on Alpine BusyBox, or `docker rmi -f <image_id>` when reused `mongo`/`redis` tags share that Image ID.
 Correct: `COPY --chown=node:node --chmod=0644 package.json package-lock.json .npmrc ./` + `RUN chmod -R u=rwX,go=rX /app/src`, per-entry `for entry in .../assets/*; do cp -nR "$entry" ...; done` + scoped `chmod -R a+rX /var/cache/career-sprout`, and explicit `docker rmi <repo>:<retired_tag>` without `-f`.
+
+
+## Gzip-compressed diagnostic triage, low-memory projections, and multi-resume import confirmation (2026-12-23)
+
+### 1. Scope / Trigger
+
+Applies whenever changing `backend/src/utils/diagnostics.js`, `scripts/local/triage-logs.mjs`, `deploy/career-sprout/compose.yml`, `compose.local.yml`, `/api/health` Redis pooling (`campusServer.js`), list projections (`imports.js`, `importConfirm.js`, `growth.js`, `jobImages.js`, `routes/resume.js`, `materialSave.js`), discovery confirmation self-healing (`discoveryConfirmation.js`), or frontend 3-part foolproof error guidance (`frontend/src/campus/errorGuide.js`, `RequestError.jsx`, `ImportConfirm.jsx`).
+
+### 2. Signatures
+
+- `backend/src/utils/diagnostics.js`: `inferDiagnosticTriage(code, status)` -> `{ stage?, hint? }`; `memorySnapshot()` -> `{ rssMb, heapUsedMb }`; `noteRequestError(error, code)`; `flushDiagnostics()`; `resetDiagnosticsState()`. Env limits: `CAMPUS_LOG_SEGMENT_BYTES` (default `2097152`), `CAMPUS_LOG_MAX_FILES` (default `10`), `CAMPUS_LOG_MAX_BYTES` (default `20971520`), `CAMPUS_LOG_SYNC`, `CAMPUS_LOG_ENABLE_IN_TEST`.
+- `npm run logs:triage` (`scripts/local/triage-logs.mjs`): reads `<CAMPUS_LOG_DIR>/*.jsonl` and `*.jsonl.*.gz`; supports `--dir <path>`, `--request <id-or-8char-prefix>`, `--code <CODE>`, `--errors`, `--limit <N>`, `--json`.
+- `GET /api/resumes?summary=1`: returns `{ id, title, jobRole, revision, contentRevision, createdAt, lastModified, pdfUrl }` without hydrating `originalText`, `enhancedText`, or `customSections`.
+- `POST /api/campus/imports/:id/confirm`: accepts optional `createNew?: boolean` alongside `resumeId?`, `resumeTitle?`, `result`, `decisions`, `skipIssues`.
+- `closeHealthRedis()` in `backend/src/campusServer.js`: closes the pooled singleton `/api/health` `ioredis` client on server shutdown.
+
+### 3. Contracts
+
+- **Buffered `.gz` log rotation & disk budget**: `logEvent` tracks active directory, calendar day, and file byte count in memory (avoiding per-line `statSync`), flushes buffered chunks asynchronously (`flushStateSync` on `server.failed`, buffer threshold, or process exit; `await flushDiagnostics()` on shutdown), rotates segments exceeding `CAMPUS_LOG_SEGMENT_BYTES` or crossing midnight into `<name>.jsonl.<UTC-stamp-seq>.gz` (`mode: 0o600`), sweeps legacy `.1..3` plain segments into `.gz`, and prunes oldest `.gz` archives whenever archive count exceeds `CAMPUS_LOG_MAX_FILES` or active + `.gz` bytes exceed `CAMPUS_LOG_MAX_BYTES`. Both `compose.yml` and `compose.local.yml` enforce Docker `json-file` `max-size: "10m"`, `max-file: "5"`, `compress: "true"`.
+- **Zero-PII maintainer triage metadata**: Failed (`status >= 400`) and slow (`durationMs >= 1000`) `request.completed` and `request.failed` events emit strictly whitelisted `{ code, errorClass, stage, hint, rssMb, heapUsedMb }` — never user prose, filenames, prompts, stack traces, or tokens.
+- **Health socket lifecycle (`checkRedisHealth`)**: Pooled `healthRedisClient` disables background reconnect loops (`retryStrategy: null`), calls `healthRedisClient.stream?.unref?.()` on connect, and disconnects in `finally` when `NODE_ENV === 'test'` so `createCampusApp()` unit tests exit cleanly without dangling TCP handles.
+- **Low-memory list & ledger projections**: `GET /api/campus/imports` omits `-blocks -modelState` and batches `CampusConfirmLedger.find({ draftId: { $in: ids }, userId })` in a single query (`ledgerLoaded: true`, zero N+1); `previewConfirmation` projects `.select('_id title').lean()` on `Resume`; `GET /api/campus/jobs/images` omits `-modelState`; `finishSave` unsets `frozen.{document,update,filter}` on completed `CampusSaveOperation` rows while preserving `frozen.{owner,receipt,create}` + `result` for idempotent `recoverSave` replay and throttles 7-day cleanup of terminal (`completed`/`cancelled`) operations without touching `CampusResumeTombstone`.
+- **Multi-resume `createNew` & expired-ledger self-healing**: When a user already owns `>= 1` resumes, passing `createNew: true` freezes a deterministic new resume target (`stableImportId(draftId, 'resume')`) without mutating existing resumes or triggering `IMPORT_RESUME_REQUIRED` / `CONFIRM_CONFLICT`, while preserving `restoreImport` deletion and 0-resume concurrent-create conflict protection. Frontend `ImportConfirm` defaults 2+ resume accounts to `__new__` (`createNew: true`) while keeping 1-resume accounts defaulted to `resumeId`. In `discoveryConfirmation.js`, `confirmationView` self-heals expired non-completed ledgers to `status: 'completed'` once all considered target `confirmationReceipts` are persisted.
+- **3-part plain-Chinese error card (`errorGuide.js` + `RequestError.jsx`)**: Every campus error presents ① plain-Chinese summary, ② reassurance that typed text / uploaded originals remain intact, and ③ concrete next step + primary retry & 8-char support code copy button, keeping technical JSON collapsed. Keep `errorGuide.js` separate from `api.js` so component tests mocking `../../api` with fixed export lists remain compatible.
+
+### 4. Validation & Error Matrix
+
+| Condition | Observable result |
+| --- | --- |
+| Log directory exceeds `CAMPUS_LOG_MAX_FILES` or `CAMPUS_LOG_MAX_BYTES` | Oldest `.jsonl.*.gz` pruned immediately; total bytes stay `<= CAMPUS_LOG_MAX_BYTES` |
+| Account has `>= 2` resumes and confirms import with `createNew: true` | Creates 1 new resume idempotently; existing resumes untouched (`200`, `saved: true`) |
+| Account has `>= 2` resumes and confirms without `resumeId` or `createNew` | `409 IMPORT_RESUME_REQUIRED` |
+| Discovery confirmation ledger expired after all target receipts committed | `GET /api/interview/:id/profile-confirmation` self-heals ledger to `completed` and clears `confirmationPending` |
+| `GET /api/resumes?summary=1` | `200` summary items without `originalText` / `enhancedText` / `customSections` |
+
+### 5. Good / Base / Bad Cases
+
+- **Good**: Freshman with 2 existing resumes opens import confirmation, sees `补充我的档案，并新建《...》` enabled by default (`createNew: true`), saves once without overwriting old resumes, or switches to an existing resume to fill blank fields only.
+- **Base**: `NODE_ENV=test` runs suppress default `logs/` writes unless isolated `CAMPUS_LOG_DIR` + `CAMPUS_LOG_ENABLE_IN_TEST=true` are set; `/api/health` in `NODE_ENV=test` leaves zero open `ioredis` sockets.
+- **Bad**: Pooling `new Redis(url)` in `campusServer.js` with default `retryStrategy` / ref'd socket in `NODE_ENV=test` (hanging `node --test`), importing new helpers from `../api` in `RequestError.jsx` (breaking fixed `vi.mock('../../api')` objects), or storing full `frozen.document` copies forever in completed `CampusSaveOperation` records.
+
+### 6. Tests Required
+
+- `backend/src/campus/__tests__/diagnosticsAndPerf.test.js`: `.gz` rotation + legacy `.1..3` compression + `CAMPUS_LOG_MAX_FILES` / `CAMPUS_LOG_MAX_BYTES` pruning + zero-PII redaction, `triage-logs.mjs` CLI across `.jsonl` + `.gz`, `?summary=1` lightweight resume list, multi-resume `createNew: true` idempotent confirmation, expired discovery ledger self-healing, and `CampusSaveOperation` post-completion payload slimming + replay.
+- `frontend/src/campus/components/__tests__/ImportPanel.test.jsx`, `RequestError.test.jsx`, `ResumeTemplateShowcase.test.jsx`, and `frontend/src/campus/__tests__/api.test.js`.
+
+### 7. Wrong vs Correct
+
+Wrong: Calling `statSync` twice on every log line with fixed `.1..3` uncompressed files, forcing 2-resume users into a disabled `请先选择要更新的简历` trap without a new-resume option, or keeping an un-unref'd `ioredis` socket open across `createCampusApp()` tests.
+Correct: Buffer writes in memory, rotate into `.gz` bounded by `CAMPUS_LOG_MAX_FILES` and `CAMPUS_LOG_MAX_BYTES`, support explicit `createNew: true` in `importConfirm.js` + `ImportConfirm.jsx`, and `.unref()` / tear down `/api/health` Redis sockets cleanly.

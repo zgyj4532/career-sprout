@@ -22,6 +22,7 @@ describe('campus disabled route table', () => {
 
 describe('campus app request boundary', () => {
   test('disabled API returns 404 before a database connection is required', async () => {
+    process.env.REDIS_URL = '';
     process.env.APP_PROFILE = 'campus-local';
     process.env.NODE_ENV = 'development';
     process.env.HOST = '127.0.0.1';

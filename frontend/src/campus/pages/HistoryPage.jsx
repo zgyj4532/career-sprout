@@ -120,9 +120,9 @@ export function HistoryPage() {
                   <p>
                     {archiveStatus(row.status)}
                     {archiveTime(row) ? ` · ${archiveTime(row)}` : ''}
-                    {row.purpose === 'discovery' ? ' · 兴趣交流 · 不评分' : ` · 正式面试 · ${row.scoreVersion === 'available-v1' ? '有效维度规则' : '旧规则成绩'}`}
+                    {row.purpose === 'discovery' ? ' · 兴趣交流 · 不评分' : ` · 正式面试 · ${row.scoreVersion === 'available-v1' ? '按已答项计分' : '旧规则成绩'}`}
                     {row.purpose !== 'discovery' && row.status === 'completed' && Number.isFinite(row.overallScore) ? ` · ${row.overallScore}分` : ''}
-                    {` · 已答 ${row.answeredCount || 0}/${row.totalQuestionCount || row.answeredCount || 0} 题`}
+                    {row.purpose === 'discovery' ? ` · 已聊 ${row.answeredCount || 0} 段（随时可停）` : ` · 已答 ${row.answeredCount || 0}/${row.totalQuestionCount || row.answeredCount || 0} 题`}
                   </p>
                   {row.purpose !== 'discovery' && row.scoreVersion === 'available-v1' && <ScoreBasis item={row} />}
                 </div>

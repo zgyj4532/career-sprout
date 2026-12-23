@@ -24,9 +24,11 @@ export default function ImportConfirm({ draft, result, onChange, decisions, onDe
   const unresolved = candidates.some((row) => !decisions[row.id])
   const unreviewed = issues.some((issue) => decisions[issue.id] !== 'confirmed')
   const choices = draft.resumeChoices || []
-  const targetTitle = choices.find((row) => row.id === resumeId)?.title || resumeTitle || '这份简历'
+  const creatingNew = choices.length === 0 || resumeId === '__new__'
+  const effectiveResumeId = creatingNew ? '' : resumeId
+  const targetTitle = creatingNew ? (resumeTitle?.trim() || '导入的简历') : (choices.find((row) => row.id === resumeId)?.title || resumeTitle || '这份简历')
   const targetMissing = choices.length > 0 && !resumeId
-  const profileSaveLabel = targetMissing ? '请先选择要更新的简历' : `确认导入档案并${resumeId ? '更新' : '新建'}《${targetTitle}》`
+  const profileSaveLabel = targetMissing ? '请先选择要放到哪份简历（或新建一份）' : `确认导入档案并${effectiveResumeId ? '更新' : '新建'}《${targetTitle}》`
   const locked = busy || disabled
   function showSource(blockId = '') { scroll.current = window.scrollY; setSourceBlockId(typeof blockId === 'string' ? blockId : ''); setPanel('source') }
   function back() { setPanel('result'); requestAnimationFrame(() => window.scrollTo(0, scroll.current)) }
@@ -70,12 +72,19 @@ export default function ImportConfirm({ draft, result, onChange, decisions, onDe
           return <li key={issue.id || index}>{label && <strong>{label}：</strong>}{issue.message || issue.label}<button type="button" onClick={() => showSource(issue.blockId || item?.sourceBlockId || '')}>核对来源</button><label className="campus-check"><input type="checkbox" checked={decisions[issue.id] === 'confirmed'} onChange={(event) => onDecision(issue.id, event.target.checked ? 'confirmed' : '')} />已核对这处，以上结果正确</label></li>
         })}</ul><p>只需要处理这些问题，普通条目不用逐条勾选。尚未读完的部分可继续读取，或明确先保存其余内容。</p></section>}
         {candidates.map((candidate) => <label key={candidate.id}>{candidate.title}：{candidate.message || candidate.label || '这是档案里原来那段吗？'}<select value={decisions[candidate.id] || ''} onChange={(event) => onDecision(candidate.id, event.target.value)}><option value="">请选择</option><option value="keep-existing">是，保留档案里的原内容</option><option value="add">不是，另存为一条</option></select></label>)}
-        {choices.length > 0 ? <label>更新哪份简历（只补空位）<select value={resumeId} onChange={(event) => onResume(event.target.value)}><option value="">选择一份简历</option>{choices.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label> : <label>新简历名称<input value={resumeTitle} onChange={(event) => onTitle(event.target.value)} /></label>}
+        {choices.length > 0 ? <>
+          <label>这份新导入的简历怎么存<select value={resumeId} onChange={(event) => onResume(event.target.value)}>
+            <option value="__new__">单独存成一份新简历（不动原来的旧简历）</option>
+            {choices.map((row) => <option key={row.id} value={row.id}>{`补到旧简历《${row.title}》（只填空缺，不改你写过的字）`}</option>)}
+            {!resumeId && <option value="">请选择存放方式</option>}
+          </select></label>
+          {creatingNew && <label>新简历名称<input value={resumeTitle} onChange={(event) => onTitle(event.target.value)} placeholder="给这份新简历起个好记的名字" /></label>}
+        </> : <label>新简历名称<input value={resumeTitle} onChange={(event) => onTitle(event.target.value)} /></label>}
       </fieldset>}
     </>}
     {!draft.saved && !['saved', 'restored'].includes(draft.status) && <div className="import-save-bar campus-actions">
       {draft.canContinue && <button type="button" disabled={locked} onClick={onContinue}>{busy ? '正在处理…' : view.action === '检查保存结果并继续' ? view.action : '继续读取'}</button>}
-      {result && !draft.frozen && !['saving', 'save_unknown'].includes(draft.status) && <><button className="primary" type="button" disabled={locked || unresolved || unreviewed || targetMissing} onClick={() => onSave(false)}>{busy ? '正在保存…' : profileMode ? profileSaveLabel : saveCopy({ ...draft, resumeId, resumeTitle })}</button>{(issues.length > 0 || unresolved) && <button type="button" disabled={locked || targetMissing} onClick={() => onSave(true)}>先保存其余内容，跳过待核对部分</button>}</>}
+      {result && !draft.frozen && !['saving', 'save_unknown'].includes(draft.status) && <><button className="primary" type="button" disabled={locked || unresolved || unreviewed || targetMissing} onClick={() => onSave(false)}>{busy ? '正在保存…' : profileMode ? profileSaveLabel : saveCopy({ ...draft, resumeId: effectiveResumeId, resumeTitle: targetTitle })}</button>{(issues.length > 0 || unresolved) && <button type="button" disabled={locked || targetMissing} onClick={() => onSave(true)}>先保存其余内容，跳过待核对部分</button>}</>}
     </div>}
   </section>
 }

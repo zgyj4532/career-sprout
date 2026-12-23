@@ -105,6 +105,30 @@ it('describes creating a new resume when no existing destination exists', async 
   expect(await screen.findByRole('button', { name: '补充我的档案，并新建《新简历》' })).toBeInTheDocument()
 })
 
+it('defaults multi-resume imports to safely creating a standalone new resume with createNew=true instead of trapping on a disabled button', async () => {
+  const multi = {
+    ...draft,
+    resumeId: null,
+    resumeTitle: '大二新导入简历',
+    resumeChoices: [
+      { id: 'r1', title: '旧简历一' },
+      { id: 'r2', title: '旧简历二' },
+    ],
+  }
+  campusData.mockImplementation(async (path) => path === '/imports' ? { items: [multi] } : multi)
+  campusFetch.mockResolvedValue({ success: true, saved: true, data: { ...multi, status: 'saved' } })
+  render(<MemoryRouter><ImportPanel /></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: '大二新导入简历 · 请核对' }))
+  const confirmButton = await screen.findByRole('button', { name: '补充我的档案，并新建《大二新导入简历》' })
+  expect(confirmButton).toBeEnabled()
+  fireEvent.click(confirmButton)
+  await waitFor(() => expect(campusFetch).toHaveBeenCalledOnce())
+  const [, options] = campusFetch.mock.calls[0]
+  const payload = JSON.parse(options.body)
+  expect(payload).toMatchObject({ createNew: true, skipIssues: false })
+  expect(payload).not.toHaveProperty('resumeId')
+})
+
 it('returns an unknown save to editable review when reconciliation proves no writes occurred', async () => {
   let reads = 0
   campusData.mockImplementation(async (path) => {

@@ -18,7 +18,7 @@ import resumeRoutes from './routes/resume.js';
 import interviewRoutes from './routes/interview.js';
 import enhanceRoutes from './routes/enhance.js';
 import userProfileRoutes from './routes/userProfile.js';
-import { requestDiagnostics, diagnosticMount, logEvent, safeErrorMetadata } from './utils/diagnostics.js';
+import { requestDiagnostics, diagnosticMount, logEvent, safeErrorMetadata, flushDiagnostics, memorySnapshot } from './utils/diagnostics.js';
 import { verifyToken } from './middleware/auth.js';
 import campusAuthRoutes, { listTeachers } from './campus/auth.js';
 import campusGrowthRoutes from './campus/growth.js';
@@ -36,23 +36,50 @@ const BLOCKED_ENHANCE = new Set([
   '/element',
 ]);
 
+let healthRedisClient = null;
+let healthRedisUrl = '';
+
+export async function closeHealthRedis() {
+  const client = healthRedisClient;
+  healthRedisClient = null;
+  healthRedisUrl = '';
+  if (client) {
+    try { client.disconnect(); } catch { /* Ignore teardown error. */ }
+  }
+}
+
 export async function checkRedisHealth() {
   const url = process.env.REDIS_URL;
   if (!url) return { ok: false, error: 'REDIS_URL is not set' };
-  const client = new Redis(url, {
-    lazyConnect: true,
-    connectTimeout: 2000,
-    maxRetriesPerRequest: 1,
-    enableOfflineQueue: false,
-  });
+  const ephemeral = process.env.NODE_ENV === 'test';
+  if (!healthRedisClient || healthRedisUrl !== url || healthRedisClient.status === 'end') {
+    await closeHealthRedis();
+    healthRedisUrl = url;
+    healthRedisClient = new Redis(url, {
+      lazyConnect: true,
+      connectTimeout: 2000,
+      maxRetriesPerRequest: 1,
+      enableOfflineQueue: false,
+      retryStrategy: null,
+      autoResendUnfulfilledCommands: false,
+    });
+    healthRedisClient.on('error', () => {});
+    healthRedisClient.on('connect', () => {
+      healthRedisClient?.stream?.unref?.();
+    });
+  }
   try {
-    await client.connect();
-    const pong = await client.ping();
+    if (healthRedisClient.status === 'wait' || healthRedisClient.status === 'close') {
+      await healthRedisClient.connect();
+    }
+    healthRedisClient.stream?.unref?.();
+    const pong = await healthRedisClient.ping();
     return { ok: pong === 'PONG' };
   } catch {
+    await closeHealthRedis();
     return { ok: false, error: 'REDIS_UNAVAILABLE' };
   } finally {
-    client.disconnect();
+    if (ephemeral) await closeHealthRedis();
   }
 }
 
@@ -86,14 +113,10 @@ export function createCampusApp() {
   });
   app.use('/api/campus/auth', diagnosticMount('/api/campus/auth'), campusAuthRoutes);
   app.get(['/health', '/api/health'], async (_req, res) => {
-    let database = { ok: false, state: 'disconnected' };
-    try {
-      await connectDB();
-      database = await checkDBHealth();
-    } catch {
-      database = { ok: false, state: 'error', error: 'DATABASE_UNAVAILABLE' };
-    }
-    const redis = await checkRedisHealth();
+    const [database, redis] = await Promise.all([
+      connectDB().then(() => checkDBHealth()).catch(() => ({ ok: false, state: 'error', error: 'DATABASE_UNAVAILABLE' })),
+      checkRedisHealth(),
+    ]);
     const ok = Boolean(database?.ok && redis.ok);
     const status = ok ? 'OK' : 'DEGRADED';
     res.status(ok ? 200 : 503).json(process.env.NODE_ENV === 'production'
@@ -169,13 +192,15 @@ export async function startCampusServer() {
     server.once('error', reject);
     server.listen(port, host, resolve);
   });
-  logEvent('server.started', { state: 'listening' });
+  logEvent('server.started', { state: 'listening', ...memorySnapshot() });
 
   const shutdown = async (signal) => {
     logEvent('server.stopping', { state: signal });
     server.close();
+    await closeHealthRedis().catch(() => {});
     await closeCacheConnection().catch(() => {});
     await disconnectDB().catch(() => {});
+    await flushDiagnostics().catch(() => {});
     process.exit(0);
   };
   process.on('SIGINT', () => shutdown('SIGINT'));
@@ -190,8 +215,9 @@ function isDirectRun() {
 }
 
 if (isDirectRun()) {
-  startCampusServer().catch((error) => {
+  startCampusServer().catch(async (error) => {
     logEvent('server.failed', safeErrorMetadata(error));
+    await flushDiagnostics().catch(() => {});
     process.exit(1);
   });
 }

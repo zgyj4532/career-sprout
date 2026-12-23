@@ -40,10 +40,10 @@ it('resumes an unfinished import instead of requesting another upload', async ()
   expect(await screen.findByRole('link', { name: '继续核对上次导入' })).toHaveAttribute('href', '/resume?import=1&importId=draft')
 })
 
-it('requests the latest saved resume rather than relying on creation-order pagination', async () => {
+it('requests the latest saved resume summary rather than full resume text or creation-order pagination', async () => {
   campusData.mockResolvedValue({ items: [] })
-  campusFetch.mockImplementation(async (path) => ({ data: path === '/api/resumes?sort=-lastModified&limit=1' ? [{ id: 'edited-older-resume', title: '最近修改的简历' }] : [] }))
+  campusFetch.mockImplementation(async (path) => ({ data: path === '/api/resumes?sort=-lastModified&limit=1&summary=1' ? [{ id: 'edited-older-resume', title: '最近修改的简历' }] : [] }))
   render(<MemoryRouter><HomePage /></MemoryRouter>)
   expect(await screen.findByRole('link', { name: '继续整理：最近修改的简历' })).toHaveAttribute('href', '/resume?resumeId=edited-older-resume')
-  expect(campusFetch).toHaveBeenCalledWith('/api/resumes?sort=-lastModified&limit=1', expect.objectContaining({ signal: expect.any(AbortSignal) }))
+  expect(campusFetch).toHaveBeenCalledWith('/api/resumes?sort=-lastModified&limit=1&summary=1', expect.objectContaining({ signal: expect.any(AbortSignal) }))
 })

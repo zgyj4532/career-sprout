@@ -79,6 +79,11 @@ export default function DiscoveryReport({ item }) {
     {result.uncertainties?.length > 0 && <div className="campus-note" role="status"><p>这些内容还不明确，因此没有写成确定的个人资料：</p><ul>{result.uncertainties.map((note, index) => <li key={index}>{note}</li>)}</ul></div>}
     {result.advice?.length > 0 && <div className="campus-panel"><h2>下次可以这样表达</h2><ul>{result.advice.map((advice, index) => <li key={index}>{advice}</li>)}</ul></div>}
     {answers.length > 0 && id && <ProfileConfirmation key={id} id={id} />}
-    <details><summary>查看已保存的交流内容</summary>{answers.map((answer) => <article className="campus-turn" key={answer.questionId}><h3>{answer.question}</h3><p className="campus-preserve-text">{answer.transcript}</p></article>)}</details><Link to="/history">回历史档案</Link>
+    <details><summary>查看已保存的交流内容</summary>{answers.map((answer) => <article className="campus-turn" key={answer.questionId}><h3>{answer.question}</h3><p className="campus-preserve-text">{answer.transcript}</p></article>)}</details>
+    <div className="campus-actions">
+      <Link className="button primary" to="/resume">带着这些内容去做简历</Link>
+      <Link className="button" to="/jd">去看看岗位方向</Link>
+      <Link className="button" to="/history">回历史档案</Link>
+    </div>
   </section>
 }

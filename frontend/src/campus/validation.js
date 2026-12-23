@@ -22,11 +22,11 @@ export function safeValidationDetails(details) {
 export function validationCorrection(detail) {
   const parts = detail.field.split('.')
   const label = parts.map((part) => Object.hasOwn(FIELD_LABELS, part) ? FIELD_LABELS[part] : `第 ${Number(part) + 1} 项`).join(' · ')
-  let correction = '请检查填写格式与可选范围。'
-  if (detail.code === 'too_small') correction = '请补充必填内容，或检查最小值。'
-  if (detail.code === 'too_big') correction = '请缩短内容，或减少数量至允许范围。'
-  if (detail.code === 'custom' && ['skillAssessments', 'requirements'].includes(detail.field)) correction = '技能名称不能重复，请合并重复项。'
+  let correction = '格式不太对，请检查填写内容。'
+  if (detail.code === 'too_small') correction = '这里还没填（或字数太少），请补上一句话。'
+  if (detail.code === 'too_big') correction = '这里写得太长（或条数超了），请稍微删短一点。'
+  if (detail.code === 'custom' && ['skillAssessments', 'requirements'].includes(detail.field)) correction = '技能名称不能重复，请把重名的合并成一条。'
   else if (detail.code === 'custom' && parts[0] === 'availability') correction = '请检查日期是否有效，开始日期不能晚于结束日期。'
-  if (detail.code === 'unrecognized_keys') correction = '表单包含不支持的字段，请保留输入并联系维护者。'
+  if (detail.code === 'unrecognized_keys') correction = '包含当前页面暂不支持的选项，请保留文字并刷新页面后再试。'
   return `${label}：${correction}`
 }

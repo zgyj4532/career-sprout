@@ -26,8 +26,10 @@ export async function visibleJob(id, uid) {
   return job;
 }
 async function ownMaterial(user) {
-  const profile = await readFreshProfile(user.uid);
-  const student = await CampusStudent.findOne({ uid: user.uid }).lean();
+  const [profile, student] = await Promise.all([
+    readFreshProfile(user.uid),
+    CampusStudent.findOne({ uid: user.uid }).select('-confirmationReceipts').lean(),
+  ]);
   return { profile: profileJson(profile) || { displayName: user.name || '', studyStage: '', collegeStudent: null, collegeStudentKnown: false, updatedAt: null, education: [], skills: [] }, student: {
     interests: student?.interests || [], experiences: student?.experiences || [], skillAssessments: student?.skillAssessments || [],
     updatedAt: student?.updatedAt || null,
@@ -59,8 +61,11 @@ router.get('/jobs', asyncHandler(async (req, res) => {
   const page = Number(req.query.page || 1), limit = Number(req.query.limit || 20);
   if (!Number.isInteger(page) || page < 1 || page > 10000 || !Number.isInteger(limit) || limit < 1 || limit > 50) throw campusError(400, 'INVALID_PAGINATION', '分页参数不正确。');
   const filter = { $or: [{ status: 'published' }, { creatorUid: req.user.uid }] };
-  const items = await CampusJob.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean();
-  res.json({ success: true, data: { items: items.map(resourceJson), total: await CampusJob.countDocuments(filter) } });
+  const [items, total] = await Promise.all([
+    CampusJob.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).select('-saveReceipts').lean(),
+    CampusJob.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: { items: items.map(resourceJson), total } });
 }));
 router.post('/jobs/analyze', aiRateLimiter, validate(analyzeSchema), asyncHandler(async (req, res) => res.json({ success: true, data: await analyzeJob(req.body.description) })));
 router.get('/jobs/save-operations/:operationId', asyncHandler(async (req, res) => res.json({ success: true, data: await recoverMaterialSave('job', req.user.uid, req.params.operationId) })));

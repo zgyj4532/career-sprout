@@ -27,7 +27,25 @@ function assertDiscovery(session) {
 }
 export async function confirmationView(session) {
   assertDiscovery(session);
-  const [ledger, current] = await Promise.all([CampusDiscoveryConfirmation.findOne({ interviewId: session._id, userId: session.userId }).lean(), targets(session.userId)]);
+  let [ledger, current] = await Promise.all([CampusDiscoveryConfirmation.findOne({ interviewId: session._id, userId: session.userId }).lean(), targets(session.userId)]);
+  if (ledger && ledger.status !== 'completed' && (!ledger.leaseUntil || new Date(ledger.leaseUntil).getTime() <= Date.now())) {
+    const receipt = String(session._id);
+    const plans = Array.isArray(ledger.frozen?.plans) ? ledger.frozen.plans : [];
+    const allCommitted = plans.length > 0 && plans.every((plan) => !plan.considered || current[plan.kind]?.confirmationReceipts?.includes(receipt));
+    if (allCommitted) {
+      const steps = { ...(ledger.steps || {}) };
+      for (const plan of plans) if (plan.considered) steps[plan.kind] = true;
+      const healed = await CampusDiscoveryConfirmation.findOneAndUpdate(
+        { _id: ledger._id, status: { $ne: 'completed' }, $or: [{ leaseUntil: null }, { leaseUntil: { $lte: new Date() } }] },
+        { $set: { status: 'completed', steps, leaseUntil: null, errorCode: null } },
+        { new: true },
+      ).lean();
+      if (healed) {
+        ledger = healed;
+        await Interview.updateOne({ _id: session._id, userId: session.userId }, { $set: { confirmationPending: false } });
+      }
+    }
+  }
   return {
     status: ledger?.status || 'unconfirmed', candidates: session.discovery?.candidates || [], expected: profileTargets(current.profile),
     frozen: ledger ? { candidates: ledger.frozen.candidates, expected: ledger.frozen.expected, resolutions: ledger.frozen.resolutions } : null,

@@ -4,6 +4,8 @@ import {
   EDITORIAL_MARKDOWN_SKELETON,
   EDITORIAL_SHOWCASE_MODEL,
   EDITORIAL_WRITING_GUIDE,
+  FRESHMAN_MARKDOWN_SKELETON,
+  FRESHMAN_SHOWCASE_MODEL,
 } from '../../shared/resume-editorial/editorialShowcaseData'
 import { parseMarkdownToEditorialModel } from '../../shared/resume-editorial/editorialMarkdownParser'
 import { printEditorialSheetElement } from '../../shared/resume-editorial/editorialPrint'
@@ -22,6 +24,7 @@ export default function ResumeTemplateShowcase({
   onApplySkeleton,
 }) {
   const [previewSource, setPreviewSource] = useState('showcase') // 'showcase' | 'mine'
+  const [showcaseVariant, setShowcaseVariant] = useState('builder') // 'builder' | 'freshman'
   const [scale, setScale] = useState(1)
   const [sheetHeight, setSheetHeight] = useState(SHEET_SINGLE_PAGE_MAX_HEIGHT)
   const [printMessage, setPrintMessage] = useState('')
@@ -36,7 +39,8 @@ export default function ResumeTemplateShowcase({
     [active, previewSource, title, jobRole, text, material],
   )
 
-  const activeModel = previewSource === 'mine' ? userModel : EDITORIAL_SHOWCASE_MODEL
+  const showcaseModel = showcaseVariant === 'freshman' ? FRESHMAN_SHOWCASE_MODEL : EDITORIAL_SHOWCASE_MODEL
+  const activeModel = previewSource === 'mine' ? userModel : showcaseModel
 
   useLayoutEffect(() => {
     if (!active) return undefined
@@ -70,20 +74,25 @@ export default function ResumeTemplateShowcase({
     setPrintMessage('')
   }, [previewSource, text])
 
-  function handleApply() {
+  function handleApply(variant = showcaseVariant) {
     if (disabled) return
     const hasExistingDraft = Boolean(String(text || '').trim() || String(title || '').trim())
     if (hasExistingDraft && !window.confirm('当前编辑器已有简历草稿。套用写作骨架会替换编辑器中的正文（不会自动覆盖服务器已保存版本），是否继续？')) {
       return
     }
-    onApplySkeleton(EDITORIAL_MARKDOWN_SKELETON)
+    onApplySkeleton(
+      variant === 'freshman' ? FRESHMAN_MARKDOWN_SKELETON : EDITORIAL_MARKDOWN_SKELETON,
+      variant,
+    )
   }
 
   function handlePrint() {
     if (!sheetRef.current) return
     const docName = previewSource === 'mine'
       ? (title || userModel.header.name || '职芽简历')
-      : '高密度Builder技术简历范例'
+      : showcaseVariant === 'freshman'
+        ? '大一大二零实习入门简历范例'
+        : '高密度Builder技术简历范例'
     const ok = printEditorialSheetElement(sheetRef.current, docName)
     setPrintMessage(
       ok
@@ -109,6 +118,25 @@ export default function ResumeTemplateShowcase({
           </div>
         </div>
 
+        <div className="resume-template-freshman-callout">
+          <p>
+            <strong>大一大二还没有实习或硬核项目？</strong>{' '}
+            <span>不用怕！课程小组作业、社团帮忙和会用的日常工具就能写出很靠谱的第一份简历。</span>
+          </p>
+          <div className="campus-actions">
+            <button
+              type="button"
+              aria-pressed={previewSource === 'showcase' && showcaseVariant === 'freshman'}
+              onClick={() => { setPreviewSource('showcase'); setShowcaseVariant(showcaseVariant === 'freshman' ? 'builder' : 'freshman') }}
+            >
+              {showcaseVariant === 'freshman' ? '切换看：技术进阶 Builder 范例' : '看大一大二零实习范例'}
+            </button>
+            <button type="button" disabled={disabled} onClick={() => handleApply('freshman')}>
+              套用大一零实习入门模板
+            </button>
+          </div>
+        </div>
+
         <div className="resume-template-toolbar">
           <div className="resume-template-mode-switch" role="group" aria-label="模板预览数据源">
             <button
@@ -128,7 +156,7 @@ export default function ResumeTemplateShowcase({
           </div>
 
           <div className="campus-actions resume-template-actions">
-            <button type="button" disabled={disabled} onClick={handleApply}>
+            <button type="button" disabled={disabled} onClick={() => handleApply(showcaseVariant)}>
               套用此模板写作骨架到编辑器
             </button>
             <button

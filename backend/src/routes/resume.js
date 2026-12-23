@@ -61,14 +61,18 @@ router.get('/save-operations/:operationId', verifyToken, asyncHandler(async (req
 router.get('/', verifyToken, paginate(), asyncHandler(async (req, res) => {
   const userId = req.user.uid;
   const { page, limit, skip, sort } = req.paginate;
+  const summaryOnly = req.query.summary === '1';
+  const filter = { userId, deleting: { $ne: true } };
 
-  const total = await Resume.countDocuments({ userId, deleting: { $ne: true } });
-
-  const userResumes = await Resume.find({ userId, deleting: { $ne: true } })
-    .sort(sort)
-    .skip(skip)
-    .limit(limit)
-    .lean();
+  const [total, userResumes] = await Promise.all([
+    Resume.countDocuments(filter),
+    Resume.find(filter)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .select(summaryOnly ? 'title jobRole revision contentRevision createdAt lastModified pdfUrl' : '-saveReceipts')
+      .lean(),
+  ]);
 
   const resumes = userResumes.map(resume => ({
     id: resume._id.toString(),
@@ -99,10 +103,10 @@ router.get('/:resumeId', verifyToken, asyncHandler(async (req, res) => {
   const { resumeId } = req.params;
   const userId = req.user.uid;
 
-  const resume = await Resume.findOne({ _id: resumeId, userId, deleting: { $ne: true } }).lean();
+  const resume = await Resume.findOne({ _id: resumeId, userId, deleting: { $ne: true } }).select('-saveReceipts').lean();
 
   if (!resume) {
-    throw new ApiError(404, 'Resume not found');
+    throw campusError(404, 'RESUME_NOT_FOUND', '没有找到这份简历，可能已被删除。');
   }
 
   res.json({

@@ -8,9 +8,9 @@ export function ScoreBasis({ item, compact = false }) {
   if (item.purpose === 'discovery') return <p>兴趣交流 · 不评分，不计入面试成绩</p>
   if (item.scoreVersion !== 'available-v1') return <p>旧规则成绩 · 保留当时记录，不重新解释旧0分，不与新规则直接比较。</p>
   const scoring = item.scoring
-  const dimensions = <ul>{Object.entries(scoring?.dimensions || {}).map(([key, dimension]) => <li key={key}>{dimensionLabels[key] || key}：{Number.isFinite(dimension.score) ? dimension.score : '未测'}；覆盖 {dimension.observed}/{dimension.answered} 个已保存回答{Number.isFinite(dimension.effectiveWeight) && dimension.effectiveWeight > 0 ? `，有效权重 ${Math.round(dimension.effectiveWeight * 100)}%` : ''}</li>)}</ul>
-  return <div className="campus-form"><p>有效维度评分 · {modeLabels[scoring?.mode || item.mode] || '练习类型未记录'} · 未测维度不扣分，不同范围不直接比较。</p><p>评分范围：{scoring?.basis?.map((key) => dimensionLabels[key] || '其他已测维度').join('、') || '没有可用评分维度'}</p>
-    {compact ? <><p>回答覆盖：{(scoring?.basis || []).map((key) => `${dimensionLabels[key] || key} ${scoring.dimensions?.[key]?.observed ?? '—'}/${scoring.dimensions?.[key]?.answered ?? '—'}`).join('；') || '没有可用评分观察'}</p><details><summary>维度得分与归一化权重</summary>{dimensions}</details></> : dimensions}
+  const dimensions = <ul>{Object.entries(scoring?.dimensions || {}).map(([key, dimension]) => <li key={key}>{dimensionLabels[key] || key}：{Number.isFinite(dimension.score) ? dimension.score : '未测'}；覆盖 {dimension.observed}/{dimension.answered} 个已保存回答{Number.isFinite(dimension.effectiveWeight) && dimension.effectiveWeight > 0 ? `，占本次总分 ${Math.round(dimension.effectiveWeight * 100)}%` : ''}</li>)}</ul>
+  return <div className="campus-form"><p>按本次实际作答项计分 · {modeLabels[scoring?.mode || item.mode] || '练习类型未记录'} · 没问到或没测到的项绝不扣分。</p><p>评分范围：{scoring?.basis?.map((key) => dimensionLabels[key] || '其他已测维度').join('、') || '没有可用评分维度'}</p>
+    {compact ? <><p>回答覆盖：{(scoring?.basis || []).map((key) => `${dimensionLabels[key] || key} ${scoring.dimensions?.[key]?.observed ?? '—'}/${scoring.dimensions?.[key]?.answered ?? '—'}`).join('；') || '没有可用评分观察'}</p><details><summary>查看各项得分细则（可不看）</summary>{dimensions}</details></> : dimensions}
   </div>
 }
 
@@ -47,6 +47,10 @@ export function RoomReport({ item }) {
       {strengths.length > 0 && <div><h2>这次做得好的</h2><ul>{strengths.map((row, index) => <li key={index}>{row}</li>)}</ul></div>}
     </details>}
     <details><summary>逐题查看回答与反馈（{answers.length}）</summary>{answers.map((answer, index) => <article className="campus-turn" key={answer.questionId || index}><h2>第 {index + 1} 题</h2><p><strong>问题：</strong>{answer.question}</p><p className="campus-preserve-text"><strong>你的回答：</strong>{answer.transcript || '没有保存回答文本。'}</p><FeedbackView analysis={answer.analysis} /></article>)}</details>
-    <Link className="button" to="/history">回历史档案</Link>
+    <div className="campus-actions">
+      <Link className="button primary" to="/interview">再练一轮面试</Link>
+      <Link className="button" to="/resume">去改改简历</Link>
+      <Link className="button" to="/history">回历史档案</Link>
+    </div>
   </section>
 }

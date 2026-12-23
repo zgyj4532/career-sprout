@@ -86,8 +86,8 @@ async function hasOriginal(draft) {
   try { return (await fs.stat(draft.filePath)).isFile() } catch (error) { if (error.code === 'ENOENT') return false; throw error }
 }
 
-async function draftView(draft, { detail = true, ledger: suppliedLedger } = {}) {
-  const ledger = suppliedLedger || await CampusConfirmLedger.findOne({ draftId: draft._id, userId: draft.userId }).lean()
+async function draftView(draft, { detail = true, ledger: suppliedLedger, ledgerLoaded = false } = {}) {
+  const ledger = ledgerLoaded ? suppliedLedger : (suppliedLedger || await CampusConfirmLedger.findOne({ draftId: draft._id, userId: draft.userId }).lean())
   const conflicted = ledger?.status === 'conflicted'
   const now = Date.now()
   const active = draft.leaseUntil && new Date(draft.leaseUntil).getTime() > now
@@ -323,8 +323,27 @@ router.get('/imports', asyncHandler(async (req, res) => {
   const page = Number(req.query.page || 1), limit = Number(req.query.limit || 20)
   if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) throw campusError(400, 'INVALID_PAGINATION', '分页参数不正确。')
   const filter = { userId: req.user.uid, purpose: { $ne: 'job' } }
-  const drafts = await CampusImportDraft.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit)
-  res.json({ success: true, data: { items: await Promise.all(drafts.map((draft) => draftView(draft, { detail: false }))), page, limit, total: await CampusImportDraft.countDocuments(filter) } })
+  const [drafts, total] = await Promise.all([
+    CampusImportDraft.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .select('-blocks -modelState')
+      .lean(),
+    CampusImportDraft.countDocuments(filter),
+  ])
+  const ledgers = drafts.length
+    ? await CampusConfirmLedger.find({ draftId: { $in: drafts.map((d) => d._id) }, userId: req.user.uid })
+        .select('draftId status leaseUntil errorCode cachePending frozen.resumeId frozen.resumeTitle frozen.material.summary frozen.material.experiences frozen.material.skills')
+        .lean()
+    : []
+  const ledgerByDraft = new Map(ledgers.map((row) => [String(row.draftId), row]))
+  const items = await Promise.all(drafts.map((draft) => draftView(draft, {
+    detail: false,
+    ledger: ledgerByDraft.get(String(draft._id)) || null,
+    ledgerLoaded: true,
+  })))
+  res.json({ success: true, data: { items, page, limit, total } })
 }))
 
 router.get('/imports/:id', asyncHandler(async (req, res) => {

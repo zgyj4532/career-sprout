@@ -22,6 +22,8 @@ services:
       MONGO_APP_PASSWORD_FILE: /run/secrets/mongo_app_password
       REDIS_PASSWORD_FILE: /run/secrets/redis_password
       CAMPUS_LOG_DIR: /var/log/career-sprout
+      CAMPUS_LOG_MAX_FILES: "10"
+      CAMPUS_LOG_MAX_BYTES: "20971520"
       DB_MAX_POOL_SIZE: "10"
       DB_AUTO_INDEX: "true"
       DB_MIN_POOL_SIZE: "1"
@@ -51,6 +53,12 @@ services:
     mem_limit: 768m
     memswap_limit: 1536m
     stop_grace_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "true"
     networks:
       campus_app:
         ipv4_address: 172.30.0.10
@@ -80,6 +88,12 @@ services:
     cpus: 0.25
     mem_limit: 64m
     memswap_limit: 96m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "true"
     networks:
       campus_app:
         ipv4_address: 172.30.0.11
@@ -108,6 +122,12 @@ services:
     cpus: 0.5
     mem_limit: 512m
     memswap_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "true"
     networks:
       - campus_data
 
@@ -138,6 +158,12 @@ services:
     cpus: 0.25
     mem_limit: 128m
     memswap_limit: 192m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "true"
     networks:
       - campus_data
 

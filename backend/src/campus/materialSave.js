@@ -75,12 +75,35 @@ async function initialVersion(ledger) {
     tags: ['initial-draft'], metadata: { source: 'editor' },
   } }, { upsert: true, runValidators: true });
 }
+const SAVE_OP_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+const SAVE_OP_PRUNE_INTERVAL_MS = 10 * 60 * 1000;
+let lastSaveOpPruneAt = 0;
+
+function pruneExpiredSaveOperations() {
+  const now = Date.now();
+  if (now - lastSaveOpPruneAt < SAVE_OP_PRUNE_INTERVAL_MS) return;
+  lastSaveOpPruneAt = now;
+  const cutoff = new Date(now - SAVE_OP_RETENTION_MS);
+  CampusSaveOperation.deleteMany({
+    status: { $in: ['completed', 'cancelled'] },
+    updatedAt: { $lt: cutoff },
+  }).catch(() => {});
+}
+
 async function finishSave(ledger) {
   await alive(ledger);
   await initialVersion(ledger);
-  const written = await CampusSaveOperation.updateOne({ _id: ledger._id, status: { $ne: 'cancelled' } }, { $set: { status: 'completed', result: ledger.frozen.result, leaseUntil: null } });
+  const finalResult = ledger.result || ledger.frozen?.result;
+  const slimFrozen = ledger.frozen
+    ? { owner: ledger.frozen.owner, receipt: ledger.frozen.receipt, create: ledger.frozen.create }
+    : ledger.frozen;
+  const written = await CampusSaveOperation.updateOne(
+    { _id: ledger._id, status: { $ne: 'cancelled' } },
+    { $set: { status: 'completed', result: finalResult, frozen: slimFrozen, leaseUntil: null } },
+  );
   if (!written.matchedCount) throw campusError(409, 'SAVE_CANCELLED', '这次保存已失效，不能恢复已删除的内容。');
-  return ledger.frozen.result;
+  pruneExpiredSaveOperations();
+  return finalResult;
 }
 
 export function recoverMaterialSave(kind, uid, operationId) {

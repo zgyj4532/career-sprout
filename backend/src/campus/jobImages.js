@@ -135,7 +135,10 @@ async function processDraft(draft) {
 router.get('/jobs/images', asyncHandler(async (req, res) => {
   const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page, 10) || 1));
   const filter = { userId: req.user.uid, purpose: 'job' };
-  const [drafts, total] = await Promise.all([CampusImportDraft.find(filter).sort({ updatedAt: -1 }).skip((page - 1) * 20).limit(20), CampusImportDraft.countDocuments(filter)]);
+  const [drafts, total] = await Promise.all([
+    CampusImportDraft.find(filter).sort({ updatedAt: -1 }).skip((page - 1) * 20).limit(20).select('-modelState').lean(),
+    CampusImportDraft.countDocuments(filter),
+  ]);
   res.json({ success: true, data: { items: drafts.map(publicDraft), total, page, limit: 20 } });
 }));
 

@@ -1,0 +1,256 @@
+{
+  "capturedAt": "2026-12-23T05:00:25.598Z",
+  "backendMemoryBefore": {
+    "pid": 29641,
+    "rssKb": 177808,
+    "rssMb": 173.64,
+    "vszKb": 1718696
+  },
+  "backendMemoryAfter": {
+    "pid": 29641,
+    "rssKb": 185020,
+    "rssMb": 180.68,
+    "vszKb": 1720372
+  },
+  "baselineMemoryAfter": {
+    "pid": 2618,
+    "rssKb": 141556,
+    "rssMb": 138.24,
+    "vszKb": 1594376
+  },
+  "apiBenchmarks": [
+    {
+      "label": "health-1",
+      "url": "/api/health",
+      "status": 200,
+      "durationMs": 8.01,
+      "payloadBytes": 117
+    },
+    {
+      "label": "health-2",
+      "url": "/api/health",
+      "status": 200,
+      "durationMs": 5.1,
+      "payloadBytes": 117
+    },
+    {
+      "label": "campus-me",
+      "url": "/api/campus/me",
+      "status": 200,
+      "durationMs": 40.95,
+      "payloadBytes": 2370
+    },
+    {
+      "label": "campus-imports-list",
+      "url": "/api/campus/imports",
+      "status": 200,
+      "durationMs": 45.03,
+      "payloadBytes": 559
+    },
+    {
+      "label": "resumes-home-top1",
+      "url": "/api/resumes?sort=-lastModified&limit=1&summary=1",
+      "status": 200,
+      "durationMs": 57.48,
+      "payloadBytes": 359
+    },
+    {
+      "label": "resumes-list-summary",
+      "url": "/api/resumes?sort=-lastModified&limit=20&summary=1",
+      "status": 200,
+      "durationMs": 11.19,
+      "payloadBytes": 2100
+    },
+    {
+      "label": "resumes-list-all",
+      "url": "/api/resumes?sort=-lastModified&limit=20",
+      "status": 200,
+      "durationMs": 9.15,
+      "payloadBytes": 19114
+    },
+    {
+      "label": "campus-jobs-list",
+      "url": "/api/campus/jobs?limit=50",
+      "status": 200,
+      "durationMs": 17.37,
+      "payloadBytes": 46
+    },
+    {
+      "label": "interview-history",
+      "url": "/api/interview/history",
+      "status": 200,
+      "durationMs": 83.83,
+      "payloadBytes": 1852
+    }
+  ],
+  "comparison": {
+    "health-1": {
+      "beforeMs": 27.9,
+      "afterMs": 8.01,
+      "deltaMs": -19.89,
+      "beforeBytes": 117,
+      "afterBytes": 117,
+      "deltaBytes": 0
+    },
+    "health-2": {
+      "beforeMs": 20.01,
+      "afterMs": 5.1,
+      "deltaMs": -14.91,
+      "beforeBytes": 117,
+      "afterBytes": 117,
+      "deltaBytes": 0
+    },
+    "campus-me": {
+      "beforeMs": 19.34,
+      "afterMs": 40.95,
+      "deltaMs": 21.61,
+      "beforeBytes": 2370,
+      "afterBytes": 2370,
+      "deltaBytes": 0
+    },
+    "campus-imports-list": {
+      "beforeMs": 22.57,
+      "afterMs": 45.03,
+      "deltaMs": 22.46,
+      "beforeBytes": 559,
+      "afterBytes": 559,
+      "deltaBytes": 0
+    },
+    "resumes-home-top1": {
+      "beforeMs": 20.24,
+      "afterMs": 57.48,
+      "deltaMs": 37.24,
+      "beforeBytes": 7484,
+      "afterBytes": 359,
+      "deltaBytes": -7125
+    },
+    "resumes-list-all": {
+      "beforeMs": 19.77,
+      "afterMs": 9.15,
+      "deltaMs": -10.62,
+      "beforeBytes": 33881,
+      "afterBytes": 19114,
+      "deltaBytes": -14767
+    },
+    "campus-jobs-list": {
+      "beforeMs": 18.16,
+      "afterMs": 17.37,
+      "deltaMs": -0.79,
+      "beforeBytes": 46,
+      "afterBytes": 46,
+      "deltaBytes": 0
+    },
+    "interview-history": {
+      "beforeMs": 16.8,
+      "afterMs": 83.83,
+      "deltaMs": 67.03,
+      "beforeBytes": 1852,
+      "afterBytes": 1852,
+      "deltaBytes": 0
+    }
+  },
+  "browserChecks": [
+    {
+      "viewport": "desktop-1440",
+      "route": "/",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true,
+      "h1": "从现在开始，让每一次练习长成未来。咱平时啊，在学校咱们就练起来从现在开始，让每一次练习长成未来。",
+      "textSample": "职芽 CareerSprout 本地开发身份，只在本机有效。 历史档案 本机体验身份 · 非正式账号 职芽 · CareerSprout 从现在开始，让每一次练习长成未来。 从已有的材料或感兴趣的事开始，不必先填完整份档案。 接着上次的进度 继续上次交流 没简历也可以给我讲讲你感兴趣的事 没有想法？看看怎样描述一次经历 了解自己 从课程、社团与真实技能开始。 找个方向 录入岗位，看清要求与下一步。 做简历 讲述经历，核对建议，保存与导出。 练面试 用真实材料练习，确认后再提交。"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/resume",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true,
+      "h1": "把经历写成简历",
+      "textSample": "职芽 回首页 了解自己 找个方向 做简历 练面试 历史档案 本地开发身份，只在本机有效。 本机体验身份 · 非正式账号 把经历写成简历 先写一件你做过的事：你负责什么，最后做成了什么。 编辑简历 导入简历 已保存版本 模板与范例 编辑简历 简历标题 想尝试的岗位（可留空） 补充材料、选择岗位或临时粘贴招聘要求（JD） 真实经历与简历正文 第一次写简历不用挑花眼：直接用默认的「综合润色」点下方「AI 润色建议」即可（只顺句子，绝不瞎编经历）。 综合润色 STAR 核心成果(3条) 项目栏精简(2行) HR"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/jd",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true,
+      "h1": "找个方向",
+      "textSample": "职芽 回首页 了解自己 找个方向 做简历 练面试 历史档案 本地开发身份，只在本机有效。 本机体验身份 · 非正式账号 找个方向 浏览已录入的岗位，或添加你找到的机会。AI 整理的要求由你确认。 浏览岗位（0） 录入一个岗位 从岗位截图整理 还没有岗位。上传截图或手动录入一个。"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/profile",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true,
+      "h1": "个人档案",
+      "textSample": "职芽 回首页 了解自己 找个方向 做简历 练面试 历史档案 本地开发身份，只在本机有效。 本机体验身份 · 非正式账号 个人档案 填写基本档案、教育经历和可实习时间。 个人档案 经历与想法 技能与其他材料 导入与授权 上传已有简历，导入档案 基本档案 姓名 所在地 年级 暂不填写 大一 大二 大三 大四 已毕业 大学在读情况 未知或暂不回答 目前在读大学 目前不在读大学 感兴趣的方向（逗号分隔） 简介 整理这段 可实习时间 可实习时间（不确定可留空） 点一次即可保存各栏目已填好的内容，空着的地方不会拦住你"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/history",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true,
+      "h1": "历史档案",
+      "textSample": "职芽 回首页 了解自己 找个方向 做简历 练面试 历史档案 本地开发身份，只在本机有效。 本机体验身份 · 非正式账号 历史档案 兴趣交流不打分；正式面试保留当次评分范围与规则。删除记录后不能恢复。 兴趣交流 已完成 · 12/23 11:32 · 兴趣交流 · 不评分 · 已聊 0 段（随时可停） 查看 管理记录 兴趣交流 未完成 · 12/22 15:52 · 兴趣交流 · 不评分 · 已聊 0 段（随时可停） 继续 管理记录 项目经理 未完成 · 12/22 15:47 · 正式面试 · 按"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/resume#freshman-ux",
+      "hasBeginnerTip": true,
+      "hasDisabledHint": true,
+      "hasFreshmanShowcase": true
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/jd#foolproof-hints",
+      "hintsPresent": true
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "h1": "从现在开始，让每一次练习长成未来。咱平时啊，在学校咱们就练起来从现在开始，让每一次练习长成未来。",
+      "textSample": "职芽 · CareerSprout 从现在开始，让每一次练习长成未来。 从已有的材料或感兴趣的事开始，不必先填完整份档案。 接着上次的进度 继续上次交流 没简历也可以给我讲讲你感兴趣的事 没有想法？看看怎样描述一次经历 了解自己 找个方向 做简历 练面试"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/resume",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "h1": "简历",
+      "textSample": "了解自己 找个方向 做简历 练面试 简历 编辑简历 导入简历 已保存版本 模板与范例 编辑简历 简历标题 想尝试的岗位（可留空） 真实经历与简历正文 空白草稿，从一件真实经历开始。 导出 PDF 若超过一页半，会自动生成精简压缩稿供你核对，绝不乱改原简历。 补充材料与岗位 AI 润色与检查 用声音补充经历 录音与文字校对 先在上方填好「简历标题」并写下至少一句真实经历，下方保存与润色按钮就会点亮（「保存并继续」会在保存后直接带你去练面试）。 保存并继续 保存简历 下载确认版 PDF"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/jd",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "h1": "找个方向",
+      "textSample": "了解自己 找个方向 做简历 练面试 找个方向 浏览岗位（0） 录入一个岗位 从岗位截图整理 还没有岗位。上传截图或手动录入一个。"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/profile",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "h1": "了解自己",
+      "textSample": "了解自己 找个方向 做简历 练面试 了解自己 个人档案 经历与想法 技能与其他材料 导入与授权 基本档案 教育经历 可实习时间"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/history",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "h1": "历史档案",
+      "textSample": "了解自己 找个方向 做简历 练面试 历史档案 兴趣交流不打分；正式面试保留当次评分范围与规则。删除记录后不能恢复。 兴趣交流 已完成 · 12/23 11:32 · 兴趣交流 · 不评分 · 已聊 0 段（随时可停） 查看 管理记录 兴趣交流 未完成 · 12/22 15:52 · 兴趣交流 · 不评分 · 已聊 0 段（随时可停） 继续 管理记录 项目经理 未完成 · 12/22 15:47 · 正式面试 · 按已答项计分 · 已答 0/4 题 按本次实际作答项计分 · 综合练习 · 没问到或没测"
+    }
+  ]
+}

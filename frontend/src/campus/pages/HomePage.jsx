@@ -15,7 +15,7 @@ export default function HomePage() {
   useEffect(() => {
     const controller = new AbortController()
     const options = { signal: controller.signal }
-    Promise.all([campusData('/imports', options), campusFetch('/api/resumes?sort=-lastModified&limit=1', options), campusFetch('/api/interview/history', options)])
+    Promise.all([campusData('/imports', options), campusFetch('/api/resumes?sort=-lastModified&limit=1&summary=1', options), campusFetch('/api/interview/history', options)])
       .then(([imports, resumes, history]) => { setProgress({ imports: imports.items || [], resumes: resumeRows(resumes), history: history.data || [] }); setError(null) })
       .catch((err) => { if (!controller.signal.aborted) setError(err) })
     return () => controller.abort()

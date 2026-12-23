@@ -100,6 +100,49 @@
   border-top: 0;
 }
 
+.resume-saved-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.resume-saved-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding-inline: 4px;
+}
+
+.resume-beginner-tip,
+.resume-actions-hint {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--tone-radius-md, 10px);
+  padding: 10px 12px;
+}
+
+.resume-template-freshman-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--tone-radius-md, 12px);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+
+.resume-template-freshman-callout p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
 .campus .resume-version-list .resume-saved-item {
   min-height: 44px;
   text-align: start;
