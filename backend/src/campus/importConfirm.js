@@ -40,7 +40,11 @@ export async function importDestinations(uid) {
 }
 
 export async function previewConfirmation(draft) {
-  const { profile, student, resumes } = await importDestinations(draft.userId)
+  const [profile, student, resumes] = await Promise.all([
+    UserProfile.findOne({ uid: draft.userId }).select('+phone').lean(),
+    CampusStudent.findOne({ uid: draft.userId }).lean(),
+    Resume.find({ userId: draft.userId, deleting: { $ne: true } }).sort({ lastModified: -1 }).select('_id title').lean(),
+  ])
   const selected = draft.resumeId ? resumes.find((item) => String(item._id) === String(draft.resumeId)) : resumes.length === 1 ? resumes[0] : null
   return {
     candidates: draft.result ? duplicateCandidates(reviewedMaterial(draft.result, undefined, String(draft._id)), profile, student, String(draft._id)) : [],
@@ -103,21 +107,27 @@ export function resolveIssues(draft, material, decisions, skipIssues) {
 
 async function targetAlive(plan, uid) {
   if (await CampusResumeTombstone.exists({ resumeId: plan.id, userId: uid })) throw campusError(409, 'RESUME_DELETED', '这份简历已删除，不会因重试重新创建。')
-  const resume = await Resume.findOne({ _id: plan.id, userId: uid }).lean()
+  const resume = await Resume.findOne({ _id: plan.id, userId: uid }).select('_id deleting').lean()
   if (resume?.deleting || (!resume && plan.before)) throw campusError(409, 'RESUME_DELETED', '这份简历正在删除或已经删除。')
-  if (!resume && !plan.before && await Resume.exists({ userId: uid, _id: { $ne: plan.id }, deleting: { $ne: true } })) throw campusError(409, 'CONFIRM_CONFLICT', '保存期间已建立另一份简历，不会重复新建。')
+  if (!resume && !plan.before && !plan.createNew && await Resume.exists({ userId: uid, _id: { $ne: plan.id }, deleting: { $ne: true } })) throw campusError(409, 'CONFIRM_CONFLICT', '保存期间已建立另一份简历，不会重复新建。')
 }
 
 async function freeze(draft, body) {
   if (!draft.result || !['ready', 'review'].includes(draft.status)) throw campusError(409, 'IMPORT_NOT_READY', '整理尚未完成，原件仍在。')
   const { profile, student, resumes } = await importDestinations(draft.userId)
-  const selectedId = body.resumeId || draft.resumeId
-  const resume = selectedId ? resumes.find((item) => String(item._id) === String(selectedId)) : resumes.length === 1 ? resumes[0] : null
+  const createNew = body.createNew === true
+  const selectedId = createNew ? null : (body.resumeId || draft.resumeId)
+  const resume = selectedId ? resumes.find((item) => String(item._id) === String(selectedId)) : (!createNew && resumes.length === 1 ? resumes[0] : null)
   if (selectedId && !resume) throw campusError(409, 'RESUME_UNAVAILABLE', '选中的简历不存在、已删除或不可访问。')
-  if (!resume && resumes.length) throw campusError(409, 'IMPORT_RESUME_REQUIRED', '请选择这次要补充的简历，不会另建一份。')
+  if (!createNew && !resume && resumes.length) throw campusError(409, 'IMPORT_RESUME_REQUIRED', '请选择要补充的已有简历，或选择另存为一份新简历。')
   const decisions = body.decisions && typeof body.decisions === 'object' && !Array.isArray(body.decisions) ? body.decisions : {}
   const material = resolveIssues(draft, reviewedMaterial(draft.result, body.result, String(draft._id)), decisions, body.skipIssues === true)
-  return freezeImport({ models, draft, profile, student, resume, material, decisions, skipIssues: body.skipIssues === true, resumeTitle: body.resumeTitle })
+  const frozen = freezeImport({ models, draft, profile, student, resume, material, decisions, skipIssues: body.skipIssues === true, resumeTitle: body.resumeTitle })
+  if (createNew) {
+    const resumePlan = frozen.plans.find((plan) => plan.kind === 'resume')
+    if (resumePlan) resumePlan.createNew = true
+  }
+  return frozen
 }
 
 async function acquireLedger(draft, body, restoring) {

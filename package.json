@@ -10,6 +10,7 @@
     "infra:up": "node scripts/local/infra.mjs up",
     "infra:down": "node scripts/local/infra.mjs down",
     "dev:local": "node scripts/local/dev-local.mjs",
+    "logs:triage": "node scripts/local/triage-logs.mjs",
     "verify:phase1": "node scripts/local/verify-phase1.mjs"
   }
 }

@@ -283,7 +283,7 @@ router.post(
 
         const interview = await Interview.findOne({ _id: id, userId: req.user.uid });
         if (!interview) {
-            throw new ApiError(404, 'Interview not found');
+            throw campusError(404, 'INTERVIEW_NOT_FOUND', '没有找到这场练习记录，可能已被删除。');
         }
 
         if (interview.status !== 'in_progress') {
@@ -396,8 +396,8 @@ router.post(
     })
 );
 
-router.post('/:id/answer', verifyToken, asyncHandler(async (req, res) => {
-    throw new ApiError(400, 'Invalid interview ID format');
+router.post('/:id/answer', verifyToken, asyncHandler(async () => {
+    throw campusError(400, 'INVALID_ID', '练习链接不完整或格式不正确。');
 }));
 
 // ---------------------------------------------------------------------------
@@ -502,8 +502,8 @@ router.post('/:id([0-9a-fA-F]{24})/complete', verifyToken, sessionProvider, aiRa
     res.json({ success: true, data: { ...sessionJson(session), answeredQuestions: session.answers.length, totalQuestions: session.totalQuestionCount } });
 }));
 
-router.post('/:id/complete', verifyToken, asyncHandler(async (req, res) => {
-    throw new ApiError(400, 'Invalid interview ID format');
+router.post('/:id/complete', verifyToken, asyncHandler(async () => {
+    throw campusError(400, 'INVALID_ID', '练习链接不完整或格式不正确。');
 }));
 
 // ---------------------------------------------------------------------------
@@ -536,14 +536,14 @@ router.get('/history', verifyToken, asyncHandler(async (req, res) => {
 router.patch('/:id([0-9a-fA-F]{24})', verifyToken, asyncHandler(async (req, res) => {
     const title = String(req.body?.title || '').replace(/\s+/g, ' ').trim();
     if (!title || title.length > 40) {
-        throw new ApiError(400, '档案名字需要 1 到 40 个字');
+        throw campusError(400, 'TITLE_REQUIRED', '记录名称请填写 1 到 40 个字。');
     }
     const interview = await Interview.findOneAndUpdate(
         { _id: req.params.id, userId: req.user.uid },
         { $set: { title } },
         { new: true },
     ).select('title');
-    if (!interview) throw new ApiError(404, '找不到这份档案');
+    if (!interview) throw campusError(404, 'INTERVIEW_NOT_FOUND', '没有找到这条记录，可能已被删除。');
     res.json({ success: true, data: { title: interview.title } });
 }));
 
@@ -580,7 +580,7 @@ router.get('/:id([0-9a-fA-F]{24})', verifyToken, asyncHandler(async (req, res) =
 
     const interview = await Interview.findOne({ _id: id, userId: req.user.uid }).lean();
     if (!interview) {
-        throw new ApiError(404, `Interview not found id=${id}`);
+        throw campusError(404, 'INTERVIEW_NOT_FOUND', '没有找到这条记录，可能已被删除。');
     }
 
     res.json({
@@ -589,8 +589,8 @@ router.get('/:id([0-9a-fA-F]{24})', verifyToken, asyncHandler(async (req, res) =
     });
 }));
 
-router.get('/:id', verifyToken, asyncHandler(async (req, res) => {
-    throw new ApiError(400, 'Invalid interview ID format');
+router.get('/:id', verifyToken, asyncHandler(async () => {
+    throw campusError(400, 'INVALID_ID', '记录链接不完整或格式不正确。');
 }));
 
 // ---------------------------------------------------------------------------
