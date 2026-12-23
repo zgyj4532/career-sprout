@@ -324,3 +324,42 @@ Completed reachable import, screenshot jobs, resume safety and novice recovery w
 ### Status
 
 [OK] **Completed**
+
+
+## Session 12: 五智能体大一大二盲测、全栈傻瓜化防呆体验重构与后端降内存/Gzip日志压缩
+<!-- trellis-session: v=2 fp=76f084362b660943 -->
+
+**Date**: 2026-12-23
+**Task**: 五智能体大一大二盲测、全栈傻瓜化防呆体验重构与后端降内存/Gzip日志压缩
+**Branch**: `feat/novice-blindtest-ux-perf-logs`
+
+### Summary
+
+调用5种跨家族智能体完成大一大二零经验盲测，落地多简历独立新建确认状态机、三段式白话报错、零实习范例、API降内存投影及Gzip日志轮转压缩，并发起 PR #16
+
+### Main Changes
+
+- 五智能体（agy:gemini、agy:claude-opus、omp:gpt、omp:deepseek、omp:grok）独立盲测与共识修复归档
+- 确认状态机新增 createNew 独立新建通道与过期账本自愈，新增三段式大白话报错字典 errorGuide.js 与大一大二零实习入门简历模板
+- 后端 /api/health 单例连接池化（-74.5%延迟）、?summary=1 轻量投影（首页载荷 -95.2%）、去 N+1 查询与保存台账瘦身
+- diagnostics.js 升级缓冲写入与 .gz 自动轮转压缩封顶，新增 npm run logs:triage 排障 CLI 及 Compose 容器日志压缩上限
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `3fbd0736` | feat(backend): 升级日志gzip压缩排障、API降内存投影与多简历导入确认状态机 |
+| `2f7a69c7` | feat(campus): 基于五智能体大一大二盲测重构全站傻瓜化防呆与三段式白话报错 |
+| `17278169` | docs(trellis): 沉淀五智能体盲测报告、性能对比与跨层代码规范 |
+
+### Testing
+
+- [OK] 后端 test:campus 20套件/135项全绿；前端校园单测 37文件/380项全绿；campus-local 384MB生产构建与Chrome 1440px/390px双视口验收通过
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 审阅并合并 PR #16 (zgyj4532/career-sprout#16)，按需在线上更新容器镜像与 compose.yml 日志上限配置
