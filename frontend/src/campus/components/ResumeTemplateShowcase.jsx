@@ -24,7 +24,7 @@ export default function ResumeTemplateShowcase({
   onApplySkeleton,
 }) {
   const [previewSource, setPreviewSource] = useState('showcase') // 'showcase' | 'mine'
-  const [showcaseVariant, setShowcaseVariant] = useState('builder') // 'builder' | 'freshman'
+  const [showcaseVariant, setShowcaseVariant] = useState('freshman') // 'freshman' | 'builder'
   const [scale, setScale] = useState(1)
   const [sheetHeight, setSheetHeight] = useState(SHEET_SINGLE_PAGE_MAX_HEIGHT)
   const [printMessage, setPrintMessage] = useState('')
@@ -104,35 +104,42 @@ export default function ResumeTemplateShowcase({
   const isOverSinglePage = previewSource === 'mine' && sheetHeight > SHEET_SINGLE_PAGE_MAX_HEIGHT + 16
   const scaledHeight = Math.ceil(sheetHeight * scale)
 
+  const isFreshman = showcaseVariant === 'freshman'
+  const headerTitle = isFreshman
+    ? '大一大二零实习入门简历范例（陈小芽）'
+    : '高阶技术项目单页 A4 简历范例（林知行）'
+  const headerLead = isFreshman
+    ? '没实习、没硬核项目也没关系！哪怕只有半件课程小组作业或社团小事、没有数字统计，也完全可以照着写。'
+    : '适合已经做过较复杂项目或开源贡献的同学，展示紧凑排版的单页 A4 项目与技术栈结构。'
+
   return (
     <div className="campus-form resume-template-showcase">
       <div className="campus-panel resume-template-header-card">
         <div className="resume-template-title-row">
           <div>
             <h2 id="resume-heading-templates" tabIndex={-1} ref={headingRef}>
-              高密度 Builder 单页 A4 技术简历模板
+              {headerTitle}
             </h2>
-            <p className="resume-template-lead">
-              采用「三栏复合名片 + 3 句定位摘要 + 四宫格量化指标 + 双语分栏 + 黄金四要素句式 + 2×2 技术栈」六层架构，专为技术/研发/开源方向打造高信息密度且零空话的单页 A4 简历。
-            </p>
+            <p className="resume-template-lead">{headerLead}</p>
           </div>
         </div>
 
         <div className="resume-template-freshman-callout">
           <p>
-            <strong>大一大二还没有实习或硬核项目？</strong>{' '}
-            <span>不用怕！课程小组作业、社团帮忙和会用的日常工具就能写出很靠谱的第一份简历。</span>
+            <strong>{isFreshman ? '想看进阶技术方向的排版？' : '大一大二还没有实习或硬核项目？'}</strong>{' '}
+            <span>
+              {isFreshman
+                ? '如果你已经做过开源项目、科研或竞赛系统，可以切到高阶技术范例参考。'
+                : '不用怕！课程小组作业、社团帮忙和会用的日常工具就能写出很靠谱的第一份简历。'}
+            </span>
           </p>
           <div className="campus-actions">
             <button
               type="button"
-              aria-pressed={previewSource === 'showcase' && showcaseVariant === 'freshman'}
-              onClick={() => { setPreviewSource('showcase'); setShowcaseVariant(showcaseVariant === 'freshman' ? 'builder' : 'freshman') }}
+              aria-pressed={previewSource === 'showcase' && isFreshman}
+              onClick={() => { setPreviewSource('showcase'); setShowcaseVariant(isFreshman ? 'builder' : 'freshman') }}
             >
-              {showcaseVariant === 'freshman' ? '切换看：技术进阶 Builder 范例' : '看大一大二零实习范例'}
-            </button>
-            <button type="button" disabled={disabled} onClick={() => handleApply('freshman')}>
-              套用大一零实习入门模板
+              {isFreshman ? '切换看：进阶技术范例（林知行）' : '切回：零实习入门范例（陈小芽）'}
             </button>
           </div>
         </div>
@@ -144,7 +151,7 @@ export default function ResumeTemplateShowcase({
               aria-pressed={previewSource === 'showcase'}
               onClick={() => setPreviewSource('showcase')}
             >
-              查看脱敏标杆范例
+              范例效果
             </button>
             <button
               type="button"
@@ -156,31 +163,34 @@ export default function ResumeTemplateShowcase({
           </div>
 
           <div className="campus-actions resume-template-actions">
-            <button type="button" disabled={disabled} onClick={() => handleApply(showcaseVariant)}>
-              套用此模板写作骨架到编辑器
+            <button type="button" className={previewSource === 'showcase' ? 'btn-primary' : ''} disabled={disabled} onClick={() => handleApply(showcaseVariant)}>
+              {isFreshman ? '套用入门模板（不覆盖旧简历）' : '用这套结构开始写（不覆盖旧简历）'}
             </button>
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={previewSource === 'mine' && !hasUserText}
-              onClick={handlePrint}
-            >
-              打印 / 导出单页 A4 PDF
-            </button>
+            {previewSource === 'mine' && (
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={!hasUserText}
+                onClick={handlePrint}
+              >
+                导出我的 PDF
+              </button>
+            )}
           </div>
         </div>
 
         {printMessage && <p className="campus-note" role="status">{printMessage}</p>}
 
+        {disabled && <p className="resume-label-hint">提示：请先处理完正在保存/导入的操作，再套用模板骨架。</p>}
         {previewSource === 'mine' && !hasUserText && (
           <p className="campus-note" role="status">
-            当前编辑器还没有正文。你可以点击上方「套用此模板写作骨架到编辑器」填入结构化大纲，或先切回「编辑简历」写下真实经历后再预览。
+            当前编辑器还没有正文。你可以点击上方「{isFreshman ? '用这份模板开始写' : '用这套结构开始写'}」填入大纲，或先切回「编辑简历」写下真实经历后再预览。
           </p>
         )}
 
         {previewSource === 'mine' && hasUserText && isOverSinglePage && (
           <p className="campus-note" role="status">
-            当前内容高度（约 {Math.round((sheetHeight / SHEET_SINGLE_PAGE_MAX_HEIGHT) * 100)}% 页 A4）已超出单页范围，建议回到编辑器使用「项目栏精简(2行)」或删减次要条目以保持单页质感。
+            当前内容高度（约 {Math.round((sheetHeight / SHEET_SINGLE_PAGE_MAX_HEIGHT) * 100)}% 页 A4）已超出单页范围，建议回到编辑器使用「项目精简为 2 行」或删减次要条目以保持单页质感。
           </p>
         )}
 
@@ -191,7 +201,7 @@ export default function ResumeTemplateShowcase({
         )}
 
         <details className="campus-tool resume-template-guide">
-          <summary>查看「六层高密度技术简历」文字架构与零空话写作指南</summary>
+          <summary>{isFreshman ? '第一次写简历不知道写什么？点开看入门写法' : '查看高阶技术简历的排版结构与写法要点'}</summary>
           <ol className="resume-template-guide-list">
             {EDITORIAL_WRITING_GUIDE.map((item) => (
               <li key={item.layer}>

@@ -154,7 +154,7 @@ it('keeps the upload control mounted when the inactive tool is collapsed', async
   campusData.mockImplementation(() => new Promise((resolve) => { resolveList = resolve }))
   render(<MemoryRouter><ImportPanel /></MemoryRouter>)
   await act(async () => { resolveList({ items: [] }) })
-  const recovery = screen.getByText('找回导入记录（0）').closest('details')
+  const recovery = screen.getByText('导入记录（暂无）').closest('details')
   expect(recovery).not.toHaveAttribute('open')
   fireEvent.click(recovery.querySelector('summary'))
   expect(screen.getByRole('button', { name: '刷新记录' })).toBeVisible()
@@ -228,7 +228,7 @@ it('retries only the profile refresh after acknowledged save and keeps editing l
 it('opens a collapsed upload without remounting the input when a new shortcut is requested', async () => {
   campusData.mockResolvedValue({ items: [] })
   const view = render(<MemoryRouter><ImportPanel profileMode /></MemoryRouter>)
-  await screen.findByText('找回导入记录（0）')
+  await screen.findByText('导入记录（暂无）')
   const input = screen.getByLabelText('上传已有简历')
   expect(input).not.toBeVisible()
   view.rerender(<MemoryRouter><ImportPanel profileMode openRequest="shortcut-1" /></MemoryRouter>)

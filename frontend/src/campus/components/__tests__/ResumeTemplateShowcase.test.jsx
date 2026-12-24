@@ -39,10 +39,14 @@ it('renders the anonymized Editorial Builder showcase and applies skeleton into 
   await screen.findByLabelText('真实经历与简历正文')
 
   fireEvent.click(screen.getByRole('button', { name: '模板与范例' }))
-  expect(await screen.findByRole('heading', { name: '高密度 Builder 单页 A4 技术简历模板' })).toBeVisible()
+  expect(await screen.findByRole('heading', { name: '大一大二零实习入门简历范例（陈小芽）' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: '陈小芽' })).toBeVisible()
+
+  fireEvent.click(screen.getByRole('button', { name: '切换看：进阶技术范例（林知行）' }))
+  expect(await screen.findByRole('heading', { name: '高阶技术项目单页 A4 简历范例（林知行）' })).toBeVisible()
   expect(screen.getByRole('heading', { name: '林知行' })).toBeVisible()
 
-  fireEvent.click(screen.getByRole('button', { name: '套用此模板写作骨架到编辑器' }))
+  fireEvent.click(screen.getByRole('button', { name: '用这套结构开始写（不覆盖旧简历）' }))
 
   const textarea = screen.getByLabelText('真实经历与简历正文')
   expect(textarea).toBeVisible()
@@ -56,10 +60,9 @@ it('lets zero-internship freshmen preview and apply the beginner starter templat
   await screen.findByLabelText('真实经历与简历正文')
 
   fireEvent.click(screen.getByRole('button', { name: '模板与范例' }))
-  fireEvent.click(await screen.findByRole('button', { name: '看大一大二零实习范例' }))
   expect(await screen.findByRole('heading', { name: '陈小芽' })).toBeVisible()
 
-  fireEvent.click(screen.getByRole('button', { name: '套用大一零实习入门模板' }))
+  fireEvent.click(screen.getByRole('button', { name: '套用入门模板（不覆盖旧简历）' }))
   const textarea = screen.getByLabelText('真实经历与简历正文')
   expect(textarea).toBeVisible()
   expect(textarea.value).toContain('课程作业与校内实践')
@@ -87,7 +90,7 @@ it('guards non-empty dirty editor before applying skeleton and live-previews cur
   expect(confirm).not.toHaveBeenCalled()
 
   // Declining skeleton apply preserves dirty draft
-  fireEvent.click(screen.getByRole('button', { name: '套用此模板写作骨架到编辑器' }))
+  fireEvent.click(screen.getByRole('button', { name: '套用入门模板（不覆盖旧简历）' }))
   expect(confirm).toHaveBeenCalledOnce()
 
   // Live preview of user's own current draft

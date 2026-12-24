@@ -381,23 +381,41 @@ export default function JobsPage() {
     revealInvalidField(target || form.elements.namedItem('requirements.0.name') || form.querySelector('.jobs-requirements input'), false)
   }
   return <section className="jobs-page campus-form">
-    <WorkspaceHeading kind="jobs" title="找个方向" description="浏览已录入的岗位，或添加你找到的机会。AI 整理的要求由你确认。" />
-    {fromInterview && <p><Link to="/interview">取消录入，回到原来的面试准备单</Link></p>}
+    <WorkspaceHeading kind="jobs" title="找个方向" description="不用自己先上网找招聘，下面入门示例点一下就能体验；也可以上传招聘截图。" />
+    {fromInterview && <p><Link to="/interview">取消录入，回到面试练习设置</Link></p>}
     {parkedSave && <div className="campus-panel">
       <p role="status">上一次岗位保存尚未确认。请先恢复保存结果，再保存其他岗位。</p>
       <button className="primary" type="button" disabled={busy || dirty} onClick={reopenParkedSave}>返回待确认的岗位</button>
     </div>}
     <section ref={listBoard} className="jobs-board jobs-surface-card campus-form" hidden={view !== 'list'} aria-labelledby="jobs-list-heading">
       <div className="jobs-board-bar">
-        <h2 id="jobs-list-heading" ref={listHeading} tabIndex={-1}>浏览岗位{loaded ? `（${total}）` : ''}</h2>
+        <h2 id="jobs-list-heading" ref={listHeading} tabIndex={-1}>{loaded && !total ? '选一个想了解的方向' : `浏览岗位${loaded ? `（${total}）` : ''}`}</h2>
         <div className="campus-actions">
-          <button className="primary" type="button" onClick={(event) => startManual(event.currentTarget)}>录入一个岗位</button>
+          <button className="primary" type="button" onClick={(event) => startManual(event.currentTarget)}>手动添加岗位</button>
           <button type="button" onClick={(event) => startScreenshot(event.currentTarget)}>从岗位截图整理</button>
         </div>
       </div>
       <RequestError error={listFailure?.error} onRetry={() => load(listFailure.page)} />
       {listPending && <p role="status">正在读取岗位…</p>}
-      {loaded && !listPending && !listFailure && !items.length && <p className="jobs-empty-state">还没有岗位。上传截图或手动录入一个。</p>}
+      {loaded && !listPending && !listFailure && !items.length && <div className="jobs-empty-state campus-form">
+        <p>还没有岗位。你可以上传招聘截图、手动录入，或先点下面一个大一大二常见入门示例体验：</p>
+        <div className="campus-actions">
+          {[
+            { title: '产品运营助理（入门示例）', company: '示例团队', description: '协助整理用户调研问卷、跟进社团/活动反馈、维护日常数据表格并协助撰写活动回顾。熟悉飞书/腾讯文档与基础 Excel 即可，无实习经验也可投递。' },
+            { title: '新媒体内容实习生（入门示例）', company: '示例团队', description: '协助排版公众号推文、整理选题素材、制作基础图文海报与字幕剪辑。细心守时、会使用秀米/Canva/剪映等常见工具即可。' },
+            { title: '行政/文档助理（入门示例）', company: '示例团队', description: '协助整理表格清单、校对活动通知与会议纪要、维护日程安排。细心守时、会使用 Word / Excel 或飞书文档即可，无实习经验也可投递。' },
+          ].map((preset) => (
+            <button key={preset.title} type="button" onClick={(event) => {
+              rememberList(event.currentTarget)
+              clearEditor()
+              setJob({ ...emptyJob(), company: preset.company, title: preset.title, description: preset.description, source: '新手入门示例（可随意修改）', status: 'draft' })
+              setDirty(true)
+              setNote('已填入入门岗位示例草稿（尚未保存），你可以按自己看到的真实岗位随便修改。')
+              setView('editor')
+            }}>{preset.title}</button>
+          ))}
+        </div>
+      </div>}
       {items.length > 0 && <ul className="jobs-rows">{items.map((row) => <li key={row.id}>
         <button className="jobs-row" type="button" disabled={listPending} onClick={(event) => { rememberList(event.currentTarget); if (isMobile) openLinkedEditor(row.id); else open(row.id) }}>
           <span className="jobs-row-main"><strong>{row.title}</strong><span>{row.company}</span></span>

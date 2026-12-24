@@ -41,15 +41,15 @@ it('honors same-mount screenshot entry and clears it on return without clearing 
   fireEvent.click(screenshotEntry)
   expect(await screen.findByLabelText('添加岗位截图')).toBeVisible()
   fireEvent.click(screen.getByRole('link', { name: '岗位导航' }))
-  expect(screen.getByRole('button', { name: '录入一个岗位' })).toBeVisible()
+  expect(screen.getByRole('button', { name: '手动添加岗位' })).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: '历史后退' }))
   expect(screen.getByLabelText('添加岗位截图')).toBeVisible()
   fireEvent.click(screen.getByRole('link', { name: '岗位导航' }))
   fireEvent.click(screenshotEntry)
   fireEvent.click(await screen.findByRole('button', { name: '返回岗位列表' }))
   expect(screen.getByLabelText('当前链接')).toHaveTextContent('?from=interview&extra=kept#hand-off')
-  expect(screen.getByRole('button', { name: '录入一个岗位' })).toBeVisible()
-  expect(screen.getByRole('link', { name: '取消录入，回到原来的面试准备单' })).toBeVisible()
+  expect(screen.getByRole('button', { name: '手动添加岗位' })).toBeVisible()
+  expect(screen.getByRole('link', { name: '取消录入，回到面试练习设置' })).toBeVisible()
 })
 
 it('retains local screenshots during entry cleanup and still guards leaving Jobs', async () => {
@@ -66,7 +66,7 @@ it('retains local screenshots during entry cleanup and still guards leaving Jobs
     render(<RouterProvider router={router} />)
     fireEvent.change(await screen.findByLabelText('添加岗位截图'), { target: { files: [new File(['job'], 'job.png', { type: 'image/png' })] } })
     fireEvent.click(screen.getByRole('button', { name: '返回岗位列表' }))
-    expect(await screen.findByRole('button', { name: '录入一个岗位' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: '手动添加岗位' })).toBeVisible()
     expect(router.state.location.search).toBe('?from=interview')
     expect(confirm).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('link', { name: '离开岗位' }))
@@ -110,7 +110,7 @@ it('retains edited text and private publication scope on save conflict', async (
 it('retries return using the saved identity without another create', async () => {
   navigate.mockImplementationOnce(() => { throw new Error('navigation unavailable') })
   render(<MemoryRouter initialEntries={['/jd?from=interview']}><JobsPage /></MemoryRouter>)
-  fireEvent.click(await screen.findByRole('button', { name: '录入一个岗位' }))
+  fireEvent.click(await screen.findByRole('button', { name: '手动添加岗位' }))
   fireEvent.change(screen.getByLabelText('企业'), { target: { value: saved.company } })
   fireEvent.change(screen.getByLabelText('岗位', { exact: true }), { target: { value: saved.title } })
   fireEvent.change(screen.getByLabelText('岗位描述'), { target: { value: saved.description } })
@@ -176,7 +176,7 @@ it('keeps a dirty job when return is cancelled and discards it only when confirm
   const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
   try {
     render(<MemoryRouter><JobsPage /></MemoryRouter>)
-    const manual = await screen.findByRole('button', { name: '录入一个岗位' })
+    const manual = await screen.findByRole('button', { name: '手动添加岗位' })
     fireEvent.click(manual)
     fireEvent.change(screen.getByLabelText('岗位描述'), { target: { value: '未保存的手工岗位' } })
     const back = screen.getByRole('button', { name: '返回岗位列表' })
@@ -207,7 +207,7 @@ it('opens the screenshot handoff directly and preserves source review and privat
   try {
     render(<MemoryRouter initialEntries={['/jd?from=interview&entry=screenshot']}><JobsPage /></MemoryRouter>)
     expect(screen.getByLabelText('添加岗位截图')).toBeVisible()
-    expect(screen.queryByRole('button', { name: '录入一个岗位' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '手动添加岗位' })).not.toBeInTheDocument()
     fireEvent.click(await screen.findByText(/找回截图导入记录/))
     fireEvent.click(await screen.findByRole('button', { name: /待核对截图/ }))
     const useCandidate = await screen.findByRole('button', { name: '使用这个岗位，核对后保存' })
@@ -354,7 +354,7 @@ function renderMobileJobs(initialEntry = '/jd') {
 it('returns to an acknowledged new job from Requirements via Forward', async () => {
   const { router, restore } = renderMobileJobs('/jd?ref=kept#handoff')
   try {
-    fireEvent.click(await screen.findByRole('button', { name: '录入一个岗位' }))
+    fireEvent.click(await screen.findByRole('button', { name: '手动添加岗位' }))
     for (const [label, value] of [['企业', saved.company], ['岗位', saved.title], ['岗位描述', saved.description]]) {
       fireEvent.change(screen.getByLabelText(label, { exact: true }), { target: { value } })
     }
@@ -362,7 +362,7 @@ it('returns to an acknowledged new job from Requirements via Forward', async () 
     fireEvent.click(screen.getByRole('button', { name: '保存岗位' }))
     await waitFor(() => expect(screen.getByLabelText('当前链接')).toHaveTextContent('?ref=kept&panel=requirements&jobId=job#handoff'))
     fireEvent.click(screen.getByRole('button', { name: '历史后退' }))
-    expect(await screen.findByRole('button', { name: '录入一个岗位' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: '手动添加岗位' })).toBeVisible()
     await act(() => router.navigate(1))
     expect(await screen.findByRole('heading', { name: '时间与技能要求' })).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: '返回岗位详情' }))
@@ -382,7 +382,7 @@ it('returns to the list on confirmed Back after an unknown save and recovers wit
     fireEvent.click(screen.getByRole('button', { name: '保存岗位' }))
     await screen.findByRole('button', { name: '检查保存结果并继续' })
     fireEvent.click(screen.getByRole('button', { name: '历史后退' }))
-    expect(await screen.findByRole('button', { name: '录入一个岗位' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: '手动添加岗位' })).toBeVisible()
     expect(confirm).toHaveBeenCalledOnce()
     fireEvent.click(screen.getByRole('button', { name: '返回待确认的岗位' }))
     expect(await screen.findByLabelText('岗位描述')).toHaveValue('待确认的修改')
@@ -400,7 +400,7 @@ it('keeps the screenshot action in mobile history', async () => {
     expect(await screen.findByLabelText('添加岗位截图')).toBeVisible()
     expect(screen.getByLabelText('当前链接')).toHaveTextContent('?from=interview&entry=screenshot#handoff')
     fireEvent.click(screen.getByRole('button', { name: '历史后退' }))
-    expect(await screen.findByRole('button', { name: '录入一个岗位' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: '手动添加岗位' })).toBeVisible()
     await act(() => router.navigate(1))
     await waitFor(() => expect(screen.getByLabelText('添加岗位截图')).toBeVisible())
   } finally { restore() }

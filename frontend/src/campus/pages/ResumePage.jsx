@@ -8,6 +8,7 @@ import TargetResumes from '../components/TargetResumes'
 import JobSelect from '../components/JobSelect'
 import ImportPanel from '../components/ImportPanel'
 import ResumeTemplateShowcase from '../components/ResumeTemplateShowcase'
+import { FRESHMAN_MARKDOWN_SKELETON } from '../../shared/resume-editorial/editorialShowcaseData'
 import { materialSaveOperation, saveMaterialOperation } from '../saveOperation'
 import useUnsavedWork from '../hooks/useUnsavedWork'
 import useMobileWorkspaceView from '../hooks/useMobileWorkspaceView'
@@ -21,13 +22,13 @@ const RESUME_LEAVES = { materials: '补充材料与岗位', review: 'AI 润色�
 
 const POLISH_MODES = [
   { id: 'general', label: '综合润色', hint: '推荐新手首选：只帮你把大白话改得更通顺清晰，绝不夸大或瞎编你没做过的事。', button: 'AI 润色建议' },
-  { id: 'star_achievements', label: 'STAR 核心成果(3条)', hint: '按「背景→你做了什么→结果」帮你整理出最多 3 条亮点经历，保留你的真实数字。', button: '提炼 STAR 核心成果' },
-  { id: 'project_compact', label: '项目栏精简(2行)', hint: '如果写得太啰嗦，帮你把每段经历浓缩到 2 行以内，重点更突出。', button: '生成 2 行项目精简稿' },
-  { id: 'hr_critique', label: 'HR 挑刺与删空话', hint: '模拟面试官帮你圈出「认真负责」之类的空话套话，提醒哪里还可以补一句具体细节。', button: '开始 HR 视角检查' },
-  { id: 'profile_summary', label: '个人简介(3句话)', hint: '根据你写的经历生成放在简历开头的 3 句话自我介绍，可一键插入正文顶部。', button: '生成 3 句话个人简介' },
-  { id: 'quantify_value', label: '成果量化与价值转化', hint: '把流水账式的「日常干了啥」改成更有说服力的「做出了什么结果」，缺数字的地方会温和提醒你。', button: '转化成果与工作价值' },
-  { id: 'interview_questions', label: '预测面试追问(5题)', hint: '提前猜猜面试官看到这份简历最可能问哪 5 个问题，并给你回答思路（只供参考，不会改你的简历）。', button: '预测 5 道面试追问' },
-  { id: 'layout_reorder', label: '排版与顺序优化', hint: '帮你把最拿得出手、最贴合目标方向的经历挪到前面，让排版更有条理。', button: '优化排版与段落顺序' },
+  { id: 'star_achievements', label: '提炼 3 条亮点（背景/做法/结果）', hint: '按「当时遇到什么事→你做了什么→最后怎样」帮你整理出最多 3 条亮点经历，保留你的真实内容。', button: '提炼 3 条亮点' },
+  { id: 'project_compact', label: '项目精简为 2 行', hint: '如果写得太啰嗦，帮你把每段经历浓缩到 2 行以内，重点更突出。', button: '生成 2 行项目精简稿' },
+  { id: 'hr_critique', label: '帮我挑空话和漏洞', hint: '模拟面试官帮你圈出「认真负责」之类的空话套话，提醒哪里还可以补一句具体细节。', button: '开始检查空话和细节' },
+  { id: 'profile_summary', label: '3 句话自我介绍', hint: '根据你写的经历生成放在简历开头的 3 句话自我介绍，可一键插入正文顶部。', button: '生成 3 句话个人简介' },
+  { id: 'quantify_value', label: '让成果更有说服力', hint: '把流水账式的「日常干了啥」改成更有说服力的「做出了什么结果」，没数字的地方会温和提醒你。', button: '优化成果表达' },
+  { id: 'interview_questions', label: '提前猜 5 道面试题', hint: '提前猜猜面试官看到这份简历最可能问哪 5 个问题，并给你回答思路（只供参考，不会改你的简历）。', button: '预测 5 道面试追问' },
+  { id: 'layout_reorder', label: '调整段落顺序', hint: '帮你把最拿得出手、最贴合目标方向的经历挪到前面，让排版更有条理。', button: '优化排版与段落顺序' },
 ]
 
 const CRITIQUE_LABELS = {
@@ -299,14 +300,17 @@ export default function ResumePage() {
     } catch (err) { setNote('未完成导出，已保存的原文未更改。'); setError(err) } finally { setBusy(false) }
   }
   const reviewView = isMobile ? 'review' : 'edit'
-  const editorActions = <>
-    {(!title.trim() || !text.trim()) && <p className="resume-actions-hint">先在上方填好「简历标题」并写下至少一句真实经历，下方保存与润色按钮就会点亮（「保存并继续」会在保存后直接带你去练面试）。</p>}
+  const showEditorActions = Boolean(text.trim() || currentId || dirty || polishing || voiceActive || leaf)
+  const editorActions = showEditorActions ? <>
+    {!text.trim() && <p className="resume-actions-hint">写下 1 句真实经历后就能保存；保存后就能导出 PDF。</p>}
+    {text.trim() && !currentId && <p className="resume-label-hint">填个简短标题后点保存，就能导出 PDF。</p>}
+    {text.trim() && currentId && dirty && <p className="resume-label-hint">有未保存修改；点保存后再导出 PDF 即可拿到最新版。</p>}
     <div className="resume-actions-bar">
-      <button form="resume-editor-form" className="btn-primary" type="submit" disabled={!text.trim() || polishing || voiceActive}>{savedContinue && !dirty ? '继续准备面试' : '保存并继续'}</button>
-      <button form="resume-editor-form" type="button" disabled={!text.trim() || polishing || voiceActive} onClick={(event) => { if (event.currentTarget.form.reportValidity()) save(event) }}>保存简历</button>
-      <button type="button" disabled={!currentId || dirty || polishing || voiceActive} onClick={download}>下载确认版 PDF</button>
+      <button form="resume-editor-form" className="btn-primary" type="submit" disabled={!text.trim() || polishing || voiceActive}>{savedContinue && !dirty ? '继续准备面试' : '保存并去练面试'}</button>
+      <button form="resume-editor-form" type="button" disabled={!text.trim() || polishing || voiceActive} onClick={(event) => { if (event.currentTarget.form.reportValidity()) save(event) }}>仅保存简历</button>
+      <button type="button" disabled={!currentId || dirty || polishing || voiceActive} onClick={download}>导出 PDF</button>
     </div>
-  </>
+  </> : null
   const compressionReview = compression && <section className="campus-panel campus-form">
     <h2 tabIndex={isMobile ? -1 : undefined} ref={compressionHeading}>压缩稿与原文对照</h2>
     <p>压缩稿未保存到原简历；请核对省略内容是否影响事实和上下文。</p>
@@ -336,8 +340,8 @@ export default function ResumePage() {
       if (!title.trim()) setTitle('我的第一份简历草稿')
       setNote('已填入大一大二零实习入门模板（尚未保存，把括号里的提示换成你的课程作业或社团小事就能保存）。')
     } else {
-      if (!title.trim()) setTitle('高密度技术简历草稿')
-      setNote('已将高密度 Builder 简历写作骨架填入编辑器（尚未保存，请替换为你的真实经历后再保存）。')
+      if (!title.trim()) setTitle('进阶技术简历草稿')
+      setNote('已将进阶技术简历写作骨架填入编辑器（尚未保存，请替换为你的真实经历后再保存）。')
     }
     showView('edit')
   }
@@ -386,33 +390,46 @@ export default function ResumePage() {
         <label>想尝试的岗位（可留空）<input maxLength={200} value={jobRole} onChange={(event) => { revision.current += 1; setSuggestion(null); setJobRole(event.target.value) }} placeholder="还没确定方向也可以保存简历" /></label>
       </div>
       <details id="resume-view-materials" className="campus-tool resume-materials" open={isMobile ? true : undefined} hidden={isMobile && view !== 'materials'}>
-        <summary hidden={isMobile}>补充材料、选择岗位或临时粘贴招聘要求（JD）</summary>
+        <summary hidden={isMobile}>粘一段招聘要求，帮 AI 更贴合（选填）</summary>
         <div className="resume-material-fields">
           <JobSelect jobs={jobs} setJobs={setJobs} total={jobsTotal} loadError={error} value={jobId} disabled={editorLocked} onChange={(id) => { revision.current += 1; setSuggestion(null); setJobId(id); const job = jobs.find((row) => row.id === id); if (job) setJobRole(job.title) }} />
-          <label>临时粘贴岗位 JD 要求（可选，不新建岗位也可用于本次 AI 润色与诊断）<textarea rows={4} maxLength={10000} value={customJd} onChange={(event) => { revision.current += 1; setSuggestion(null); setCustomJd(event.target.value) }} placeholder="粘贴招聘职责与任职要求，帮助 AI 提炼匹配的 STAR 成果、个人简介或做 HR 视角检查。" /></label>
+          <label>临时粘贴招聘要求（可选，不新建岗位也可用于本次 AI 润色与检查）<textarea rows={4} maxLength={10000} value={customJd} onChange={(event) => { revision.current += 1; setSuggestion(null); setCustomJd(event.target.value) }} placeholder="把招聘启事里的工作内容和要求粘进来，AI 会更贴合岗位帮你润色句子。" /></label>
           <button type="button" disabled={!material || voiceActive} onClick={() => { const source = materialText(material); if (!source) { setNote('档案还没有可用于简历的材料。想法会保留在个人资料，不当作已完成经历。'); return } editText([text, source].filter(Boolean).join('\n\n')); if (isMobile) showView('edit') }}>把已保存的档案材料加入正文</button>
         </div>
       </details>
       <label hidden={leaf}>真实经历与简历正文<textarea className="resume-textarea" maxLength={20000} value={text} onChange={(event) => editText(event.target.value)} placeholder="课程、社团、项目或工作都可以。只写实际发生的事。" /></label>
-      <div id="resume-view-review" className="resume-review" hidden={isMobile && view !== 'review'}>
+      {!leaf && !text.trim() && !currentId && (
+        <div className="campus-actions">
+          <button type="button" className="btn-primary" disabled={recordLocked} onClick={() => applyTemplateSkeleton(FRESHMAN_MARKDOWN_SKELETON, 'freshman')}>套用入门模板（点一下就有初稿）</button>
+          <span className="resume-label-hint">写下 1 句真实小事，或点「套用入门模板」，就能继续保存、润色和导出 PDF。</span>
+        </div>
+      )}
+      <div id="resume-view-review" className="resume-review" hidden={(isMobile && view !== 'review') || (!isMobile && !text.trim() && !polishing && !suggestion)}>
       <div className="resume-polish-box" hidden={isMobile && Boolean(suggestion)}>
-        <p className="resume-beginner-tip">第一次写简历不用挑花眼：直接用默认的「综合润色」点下方「AI 润色建议」即可（只顺句子，绝不瞎编经历）。</p>
+        <p className="resume-beginner-tip">
+          {text.trim()
+            ? `已为你默认选中「${activeMode.label}」：直接点下方「${activeMode.button}」即可，只帮你把大白话顺得更清楚，绝不瞎编经历。`
+            : '写下 1 句真实经历后，就能用 AI 帮你顺句子。'}
+        </p>
         {isMobile ? <label>润色或检查方式<select value={polishMode} disabled={polishing || voiceActive} onChange={(event) => changePolishMode(event.target.value)}>
           {POLISH_MODES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-        </select></label> : <div className="resume-polish-modes" role="group" aria-label="AI 润色与辅导场景">
-          {POLISH_MODES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={polishMode === item.id}
-              disabled={polishing || voiceActive}
-              className={`resume-mode-chip${polishMode === item.id ? ' is-selected' : ''}`}
-              onClick={() => changePolishMode(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>}
+        </select></label> : <details className="campus-tool" open={polishMode !== 'general' ? true : undefined}>
+          <summary>更多润色方式（当前：{activeMode.label}）</summary>
+          <div className="resume-polish-modes" role="group" aria-label="AI 润色与辅导场景">
+            {POLISH_MODES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={polishMode === item.id}
+                disabled={polishing || voiceActive}
+                className={`resume-mode-chip${polishMode === item.id ? ' is-selected' : ''}`}
+                onClick={() => changePolishMode(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </details>}
         <p className="resume-label-hint">{activeMode.hint}</p>
         {isMobile && !text.trim() && <p>先返回编辑简历，写下真实经历，再使用 AI 润色或检查。</p>}
         {isMobile && voiceActive && <p>请先完成或取消录音、校对，再使用 AI 润色或检查。</p>}
@@ -444,7 +461,7 @@ export default function ResumePage() {
       </section>}
       </div>
       {!isMobile && editorActions}
-      {!leaf && <p role="status">{dirty ? '编辑尚未保存，PDF 和定向版本使用服务器已保存内容。' : currentId ? `当前内容已保存 · 版本 ${serverRevision}` : '空白草稿，从一件真实经历开始。'} 导出 PDF 若超过一页半，会自动生成精简压缩稿供你核对，绝不乱改原简历。</p>}
+      {!leaf && <p role="status">{dirty ? '编辑尚未保存，PDF 和定向版本使用服务器已保存内容。' : currentId ? `当前内容已保存 · 版本 ${serverRevision}` : '空白草稿，从一件真实经历开始。'}</p>}
     </fieldset></form>
       {isMobile && !leaf && <div className="resume-mobile-tools" role="group" aria-label="简历工具">
         <button type="button" aria-controls="resume-view-materials" onClick={() => showView('materials')}>{RESUME_LEAVES.materials}</button>
@@ -454,7 +471,7 @@ export default function ResumePage() {
       </div>}
     {voiceActive && view === 'edit' && !isMobile && <p role="status">语音输入正在处理中，请展开语音工具完成或取消；文字仍保留。</p>}
     <details id="resume-voice-tool" ref={voiceTool} className="campus-tool" open={voiceActive} hidden={leaf}>
-      <summary>{isMobile ? '录音与文字校对' : '用声音补充经历'}</summary>
+      <summary>{isMobile ? '录音与文字校对' : '用语音口述补充（自动转成文字，可再修改）'}</summary>
       <VoiceReview disabled={editorLocked || polishing} onActiveChange={setVoiceActive} onReview={(review) => editText([text, review].filter(Boolean).join('\n\n'))} />
     </details>
     {isMobile && !leaf && compressionReview}

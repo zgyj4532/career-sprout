@@ -23,7 +23,8 @@ export default function SectionPolish({ source, onAdopt, disabled, maxLength = 2
   }
   return <div className="section-polish">
     <div className="campus-actions">
-      <button type="button" disabled={disabled || busy || !source?.trim() || source.length > 20000} onClick={polish}>{busy ? '正在整理这段…' : '整理这段'}</button>
+      <button type="button" disabled={disabled || busy || !source?.trim() || source.length > 20000} onClick={polish}>{busy ? '正在润色这段…' : '帮我把这段说通顺'}</button>
+      {!source?.trim() && <span className="resume-label-hint">先写一句再点</span>}
       {busy && <button type="button" onClick={() => { pending.current?.abort(); setBusy(false) }}>取消整理</button>}
     </div>
     <RequestError error={error} />

@@ -121,3 +121,15 @@ phase1-kit/
 /.trellis/tasks/10-22-*/research/
 /.trellis/tasks/10-22-*/research.md
 /.trellis/tasks/10-26-*/research/
+
+# Local private docs, reports, promo video artifacts (never commit to GitHub)
+/docs/PROJECT_SUMMARY_REPORT.md
+/docs/PROMO_VIDEO_RECORDING_PLAN.md
+/docs/images/promo/
+/docs/*.docx
+/tools/promo-video/
+/.trellis/tasks/12-23-project-summary-report/
+/.trellis/tasks/12-23-promo-video-recording-plan/
+/.trellis/tasks/12-23-showcase-video-and-summary/
+/.trellis/tasks/12-24-intro-video-production/
+/.trellis/tasks/12-24-novice-ux-polish-round2/research/blindtest-snapshot-*.md

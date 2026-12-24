@@ -133,6 +133,7 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
   return <section className={onViewResumes ? 'campus-form' : 'campus-panel campus-form'}>{!onViewResumes && <button type="button" aria-expanded={expanded || Boolean(draft)} disabled={Boolean(draft)} onClick={() => setExpanded((value) => !value)}>导入简历{draftTotal ? ` · ${draftTotal} 份记录` : ''}</button>}
     <div hidden={!onViewResumes && !expanded && !draft}>
       <p>支持文字型或扫描版 PDF（扫描识别最多 5 页）、DOCX 和图片。</p>
+      <p className="resume-label-hint">Word 文档就是 DOCX。上传后只会生成待核对草稿，不会自动覆盖你原来的简历；识别错的地方可以随时手动改。</p>
       <div className={`campus-upload-zone${dragOver ? ' is-dragover' : ''}`} onDragOver={(event) => { event.preventDefault(); if (!disabled && !busy) setDragOver(true) }} onDragLeave={() => setDragOver(false)} onDrop={(event) => { event.preventDefault(); setDragOver(false); if (!disabled && !busy) upload(event.dataTransfer.files?.[0]) }}>
         <label className="campus-upload-label">
           <span className="campus-upload-head">
@@ -153,6 +154,6 @@ export default function ImportPanel({ disabled: parentDisabled, onSaved, onMutat
       {draft.cachePending && <button type="button" disabled={busy || disabled} onClick={() => act('cache')}>只重试刷新缓存</button>}
       <div className="campus-actions"><button type="button" disabled={busy || !dirty} onClick={() => { if (canLeave()) setResult(draft.result || null) }}>放弃本次结果编辑</button><button type="button" disabled={busy || disabled} onClick={discard}>丢弃这份导入与原件</button></div>
     </>}
-    <details open={!draft && draftTotal > 0}><summary>找回导入记录（{draftTotal}）</summary><button type="button" disabled={busy || loadingList} onClick={() => list().catch(setError)}>刷新记录</button><ul>{drafts.map((row) => <li key={row.id}><button type="button" disabled={busy || disabled} onClick={() => open(row.id)}>{row.filename || row.resumeTitle || '已有材料'} · {row.phase || row.status}</button></li>)}</ul>{drafts.length < draftTotal && <button type="button" disabled={busy || loadingList} onClick={() => list(false).catch(setError)}>{loadingList ? '正在加载…' : '加载更多导入记录'}</button>}</details>
+    <details open={!draft && draftTotal > 0}><summary>{draftTotal > 0 ? `导入记录（${draftTotal}）` : '导入记录（暂无）'}</summary><button type="button" disabled={busy || loadingList} onClick={() => list().catch(setError)}>刷新记录</button><ul>{drafts.map((row) => <li key={row.id}><button type="button" disabled={busy || disabled} onClick={() => open(row.id)}>{row.filename || row.resumeTitle || '已有材料'} · {row.phase || row.status}</button></li>)}</ul>{drafts.length < draftTotal && <button type="button" disabled={busy || loadingList} onClick={() => list(false).catch(setError)}>{loadingList ? '正在加载…' : '加载更多导入记录'}</button>}</details>
   </section>
 }

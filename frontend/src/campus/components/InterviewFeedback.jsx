@@ -6,10 +6,10 @@ function textList(value) { return Array.isArray(value) ? value.filter((row) => t
 
 export function ScoreBasis({ item, compact = false }) {
   if (item.purpose === 'discovery') return <p>兴趣交流 · 不评分，不计入面试成绩</p>
-  if (item.scoreVersion !== 'available-v1') return <p>旧规则成绩 · 保留当时记录，不重新解释旧0分，不与新规则直接比较。</p>
+  if (item.scoreVersion !== 'available-v1') return <p>早期练习记录 · 保留当时结果，不和新规则直接对比。</p>
   const scoring = item.scoring
   const dimensions = <ul>{Object.entries(scoring?.dimensions || {}).map(([key, dimension]) => <li key={key}>{dimensionLabels[key] || key}：{Number.isFinite(dimension.score) ? dimension.score : '未测'}；覆盖 {dimension.observed}/{dimension.answered} 个已保存回答{Number.isFinite(dimension.effectiveWeight) && dimension.effectiveWeight > 0 ? `，占本次总分 ${Math.round(dimension.effectiveWeight * 100)}%` : ''}</li>)}</ul>
-  return <div className="campus-form"><p>按本次实际作答项计分 · {modeLabels[scoring?.mode || item.mode] || '练习类型未记录'} · 没问到或没测到的项绝不扣分。</p><p>评分范围：{scoring?.basis?.map((key) => dimensionLabels[key] || '其他已测维度').join('、') || '没有可用评分维度'}</p>
+  return <div className="campus-form"><p>按本次实际作答项计分 · {modeLabels[scoring?.mode || item.mode] || '练习类型未记录'} · 没问到或没测到的项绝不扣分。</p><p>{scoring?.basis?.length ? `本次计入：${scoring.basis.map((key) => dimensionLabels[key] || '其他已测维度').join('、')}` : '这次没有计入成绩的项目（仍可查看已保存回答）'}</p>
     {compact ? <><p>回答覆盖：{(scoring?.basis || []).map((key) => `${dimensionLabels[key] || key} ${scoring.dimensions?.[key]?.observed ?? '—'}/${scoring.dimensions?.[key]?.answered ?? '—'}`).join('；') || '没有可用评分观察'}</p><details><summary>查看各项得分细则（可不看）</summary>{dimensions}</details></> : dimensions}
   </div>
 }

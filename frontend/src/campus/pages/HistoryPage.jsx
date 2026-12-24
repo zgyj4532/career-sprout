@@ -98,7 +98,7 @@ export function HistoryPage() {
   return (
     <section className="campus-form">
       <h1>历史档案</h1>
-      <p>兴趣交流不打分；正式面试保留当次评分范围与规则。删除记录后不能恢复。</p>
+      <p>兴趣交流不打分；模拟面试按实际答过的题计分，没问到的不扣分。</p>
       <RequestError error={error} onRetry={() => setReload((value) => value + 1)} />
       {loading && <p role="status">正在读取历史档案…</p>}
       <div className="campus-archive-veil"><ul className="campus-archives">
@@ -118,17 +118,26 @@ export function HistoryPage() {
                 <div>
                   <strong>{archiveTitle(row)}</strong>
                   <p>
-                    {archiveStatus(row.status)}
+                    {row.purpose === 'discovery' && row.status === 'completed' && !(row.answeredCount > 0) ? '已结束' : archiveStatus(row.status)}
                     {archiveTime(row) ? ` · ${archiveTime(row)}` : ''}
-                    {row.purpose === 'discovery' ? ' · 兴趣交流 · 不评分' : ` · 正式面试 · ${row.scoreVersion === 'available-v1' ? '按已答项计分' : '旧规则成绩'}`}
+                    {row.purpose === 'discovery' ? ' · 兴趣交流 · 不评分' : ` · 模拟面试 · ${row.scoreVersion === 'available-v1' ? '按已答项计分' : '早期练习记录'}`}
                     {row.purpose !== 'discovery' && row.status === 'completed' && Number.isFinite(row.overallScore) ? ` · ${row.overallScore}分` : ''}
-                    {row.purpose === 'discovery' ? ` · 已聊 ${row.answeredCount || 0} 段（随时可停）` : ` · 已答 ${row.answeredCount || 0}/${row.totalQuestionCount || row.answeredCount || 0} 题`}
+                    {row.purpose === 'discovery'
+                      ? (row.answeredCount > 0 ? ` · 已聊 ${row.answeredCount} 段（随时可停）` : ' · 尚未发消息（随时可重聊）')
+                      : (row.status === 'completed' && row.totalQuestionCount && (row.answeredCount || 0) < row.totalQuestionCount
+                        ? ` · 练了 ${row.answeredCount || 0} 题（提前结束，未答项不扣分）`
+                        : ` · 练了 ${row.answeredCount || 0} 题`)}
                   </p>
-                  {row.purpose !== 'discovery' && row.scoreVersion === 'available-v1' && <ScoreBasis item={row} />}
+                  {row.purpose !== 'discovery' && row.scoreVersion === 'available-v1' && (
+                    <details className="campus-tool">
+                      <summary>点开看这次练习的得分细则</summary>
+                      <ScoreBasis item={row} />
+                    </details>
+                  )}
                 </div>
                 <div className="campus-archive-actions">
                   <Link to={row.status === 'in_progress' ? `/interview/session/${row._id}` : `/history/${row._id}`}>{row.status === 'in_progress' ? '继续' : '查看'}</Link>
-                  <details><summary>管理记录</summary><div className="campus-actions"><button type="button" onClick={() => { setEditing(row._id); setPendingDelete('') }}>重命名</button><button type="button" className="danger" onClick={() => setPendingDelete(row._id)}>删除</button></div></details>
+                  <details><summary>改名 / 删除</summary><div className="campus-actions"><button type="button" onClick={() => { setEditing(row._id); setPendingDelete('') }}>重命名</button><button type="button" className="danger" onClick={() => setPendingDelete(row._id)}>删除</button></div></details>
                   {pendingDelete === row._id && <><span>删除后无法恢复。</span><button type="button" className="danger" disabled={deleting} onClick={() => remove(row._id)}>确认删除</button><button type="button" disabled={deleting} onClick={() => setPendingDelete('')}>取消</button></>}
                 </div>
               </>
@@ -207,7 +216,7 @@ export function HistoryDetailPage() {
           ) : (
             <>
               <h1>{archiveTitle(item)}</h1>
-              <p>{archiveStatus(item.status)}{archiveTime(item) ? ` · ${archiveTime(item)}` : ''}{item.purpose === 'discovery' ? ' · 兴趣交流 · 不评分' : ' · 正式面试'}</p>
+              <p>{archiveStatus(item.status)}{archiveTime(item) ? ` · ${archiveTime(item)}` : ''}{item.purpose === 'discovery' ? ' · 兴趣交流 · 不评分' : ' · 模拟面试'}</p>
               <div className="campus-archive-actions">
                 <button type="button" onClick={() => setEditing(true)}>重命名</button>
                 {pendingDelete ? (

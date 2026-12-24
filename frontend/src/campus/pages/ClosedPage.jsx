@@ -1,4 +1,4 @@
 import { Link } from 'react-router-dom'
 export default function ClosedPage() {
-  return <section className="campus-form"><h1>这个入口暂未开放</h1><p>职芽专注档案、岗位、简历和面试。作品集、社区、支付和爬虫不在当前开放范围。</p><Link className="button" to="/">返回首页，继续下一步</Link></section>
+  return <section className="campus-form"><h1>没找到这个页面</h1><p>可能链接输错了或已过期。放心，你已保存的简历、岗位和练习记录都在。</p><Link className="button primary" to="/">回到首页继续</Link></section>
 }

@@ -33,7 +33,7 @@ export default function HomePage() {
   return <section className="campus-hero-text">
     <p className="campus-kicker"><span className="campus-sprout-dot" aria-hidden="true" />职芽 · CareerSprout</p>
     <Slogan />
-    <p>从已有的材料或感兴趣的事开始，不必先填完整份档案。</p>
+    <p>从已有的材料或感兴趣的事开始，不必先填完整份档案，也不用按顺序全部做完。</p>
     <RequestError error={error} onRetry={() => setReload((value) => value + 1)} />
     {!progress && !error && <p role="status">正在读取你的成长记录…</p>}
     {progress && (
@@ -77,5 +77,6 @@ export default function HomePage() {
         </Link>
       ))}
     </nav>
+    <p className="campus-note" style={{ marginTop: '0.75rem', textAlign: 'center' }}><Link to="/history">查看历史练习档案</Link></p>
   </section>
 }
