@@ -1,8 +1,8 @@
 export const PROFILE_VIEWS = {
-  personal: { label: '个人档案', description: '填写基本档案、教育经历和可实习时间。' },
+  personal: { label: '个人资料', description: '选填基本信息、学校和方便实习的时间（空着也不影响使用）。' },
   experiences: { label: '经历与想法', description: '分开记录想法、正在做的事和已完成的经历。' },
-  skills: { label: '技能与其他材料', description: '记录技能证据和其他材料；未自评的技能保持未知。' },
-  materials: { label: '导入与授权', description: '导入已有简历、查看班级辅导，并管理教师授权。' },
+  skills: { label: '会用的工具与技能', description: '记录会用的工具和其他材料；没填写的保持未知。' },
+  materials: { label: '上传旧简历', description: '有旧简历就在这里上传整理；如果老师单独发过邀请码，也能顺便加入班级。' },
 }
 
 export function parseProfileView(params) {

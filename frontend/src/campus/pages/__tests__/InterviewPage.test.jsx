@@ -24,7 +24,7 @@ it('restores the preparation after refresh and uses the saved job title', async 
     <Route path="/interview/session/session" element={<h1>开始练习</h1>} />
   </Routes></MemoryRouter>)
   await screen.findByText(/这次使用已保存岗位：刚保存的岗位名/)
-  screen.getByText('练习设置：专业与技术 · 6题').parentElement.open = true
+  screen.getByText('题数与类型（点开可改）：专业与技术 · 6题').parentElement.open = true
   expect(screen.getByLabelText('题数')).toHaveValue('6')
   expect(screen.getByLabelText('练习类型')).toHaveValue('technical')
   expect(screen.getByLabelText('这次带入的真实经历')).toHaveValue('真实项目经历')
@@ -51,7 +51,7 @@ it('clears a deleted resume and opens screenshot entry with preparation retained
   expect(await screen.findByText(/原来选择的简历已不可用/)).toBeInTheDocument()
   expect(screen.getByLabelText('使用哪份已保存简历')).toHaveValue('')
   expect(screen.getByLabelText('这次带入的真实经历')).toHaveValue('保留的经历')
-  fireEvent.click(screen.getByRole('button', { name: '上传岗位截图，保留这张准备单' }))
+  fireEvent.click(screen.getByRole('button', { name: '上传岗位截图（保留当前设置）' }))
   expect(await screen.findByText('岗位入口：/jd?from=interview&entry=screenshot')).toBeInTheDocument()
   const saved = campusData.mock.calls.find(([, options]) => options?.method === 'PUT')
   expect(JSON.parse(saved[1].body)).toMatchObject({ resumeId: null, text: '保留的经历', count: 6 })
@@ -78,13 +78,13 @@ it('saves edited practice settings and opens history without starting an intervi
   expect(screen.getByRole('button', { name: '开始中文面试' })).toBeDisabled()
   fireEvent.change(role, { target: { value: '开发工程师' } })
   // jsdom does not implement the native summary activation.
-  screen.getByText('练习设置：综合练习 · 4题').parentElement.open = true
+  screen.getByText('题数与类型（点开可改）：综合练习 · 4题').parentElement.open = true
   fireEvent.change(screen.getByLabelText('练习类型'), { target: { value: 'behavioral' } })
   fireEvent.change(screen.getByLabelText('题数'), { target: { value: '8' } })
-  expect(screen.getByText('练习设置：经历与表达 · 8题')).toBeVisible()
+  expect(screen.getByText('题数与类型（点开可改）：经历与表达 · 8题')).toBeVisible()
   expect(screen.getByRole('button', { name: '开始中文面试' })).toBeEnabled()
-  fireEvent.click(screen.getByRole('button', { name: '保存准备单' }))
-  await screen.findByText('准备单已保存，可以离开后继续。')
+  fireEvent.click(screen.getByRole('button', { name: '暂存设置' }))
+  await screen.findByText('设置已保存，可以离开后继续。')
   const [, save] = campusData.mock.calls.find(([, options]) => options?.method === 'PUT')
   expect(JSON.parse(save.body)).toMatchObject({ jobRole: '开发工程师', mode: 'behavioral', count: 8 })
   fireEvent.click(screen.getByRole('link', { name: '查看以前的练习' }))
@@ -168,7 +168,7 @@ it('ignores a pending save completion after the preparation choice is superseded
   expect(screen.getByLabelText('当前地址')).toHaveTextContent(/^\/interview$/)
   expect(screen.getByLabelText('使用哪份已保存简历')).toHaveValue('')
   expect(screen.getByLabelText('这次带入的真实经历')).toHaveValue('新的准备文字')
-  expect(screen.queryByText('准备单已保存在当前账号下。')).not.toBeInTheDocument()
+  expect(screen.queryByText('设置已保存在当前账号下。')).not.toBeInTheDocument()
 })
 
 function mobileViewport() {

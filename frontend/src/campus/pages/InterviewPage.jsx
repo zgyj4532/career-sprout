@@ -170,12 +170,12 @@ function InterviewPreparation({ uid }) {
       saveInterviewPrep(uid, prep)
       storedLocally = true
       consumeSelections()
-    } catch { setPrepNote('浏览器无法保留本地准备单，请使用“保存准备单”后再离开。') }
+    } catch { setPrepNote('浏览器无法暂存这次设置，请先点“保存设置”后再离开。') }
     const timer = setTimeout(() => {
       persist(prep).then(() => {
         if (!mayApply()) return
         if (!storedLocally) consumeSelections()
-        setPrepNote('准备单已保存在当前账号下。')
+        setPrepNote('设置已保存在当前账号下。')
       }).catch((err) => { if (mayApply()) setError(err) })
     }, 500)
     return () => { current = false; clearTimeout(timer) }
@@ -194,7 +194,7 @@ function InterviewPreparation({ uid }) {
       if (action === 'job') navigate('/jd?from=interview&entry=screenshot')
       else {
         consumeSelections()
-        setPrepNote('准备单已保存，可以离开后继续。')
+        setPrepNote('设置已保存，可以离开后继续。')
       }
     } catch (err) {
       if (currentLocation.current === origin) setError(err)
@@ -234,9 +234,9 @@ function InterviewPreparation({ uid }) {
     {isMobile ? <header className="interview-prep-mobile-heading">
       {view && <button type="button" onClick={closePanel}>返回面试准备</button>}
       <h1 ref={heading} tabIndex={-1}>{titles[view] || '面试准备'}</h1>
-    </header> : <WorkspaceHeading kind="interview" title="用真实经历练面试" description="选一个想练的方向，带上自己的经历。开始后可以打字，也可以录音回答。" />}
+    </header> : <WorkspaceHeading kind="interview" title="用真实经历练面试" description="选一个想练的方向就能开始。全程打字也完全可以，想省事再点录音。" />}
     {!ready && <RequestError error={error} onRetry={load} />}
-    {!ready && !error && <p role="status">正在读取你的材料和准备单…</p>}
+    {!ready && !error && <p role="status">正在读取你的材料和设置…</p>}
     <form onSubmit={start}>
       <fieldset disabled={busy || !ready} className="campus-fieldset">
         {isMobile && !view && <nav className="interview-prep-overview" aria-label="面试准备选项">
@@ -249,7 +249,7 @@ function InterviewPreparation({ uid }) {
         <section className="interview-prep-step campus-form" hidden={isMobile && view !== 'direction'} aria-labelledby={isMobile ? undefined : 'interview-prep-direction'}>
           {!isMobile && <h2 id="interview-prep-direction">练习方向</h2>}
           <JobSelect jobs={jobs} setJobs={setJobs} total={jobsTotal} loadError={error} value={jobId} disabled={busy} onChange={(id) => { setJobId(id); setJobInvalid(false); const job = jobs.find((row) => row.id === id); setSavedJobTitle(job?.title || ''); setJobRole(job?.title || manualRole) }} />
-          {!jobId && <label>岗位或探索方向<input ref={roleInput} required disabled={isMobile && view !== 'direction'} pattern={isMobile ? '.*\\S.*' : undefined} title={isMobile ? '请输入岗位或探索方向' : undefined} maxLength={150} value={jobRole} onChange={(event) => { setJobRole(event.target.value); setManualRole(event.target.value); setJobInvalid(false) }} placeholder="例如你正在探索的工作方向" /></label>}
+          {!jobId && <label>岗位或探索方向<input ref={roleInput} required disabled={isMobile && view !== 'direction'} pattern={isMobile ? '.*\\S.*' : undefined} title={isMobile ? '请输入岗位或探索方向' : undefined} maxLength={150} value={jobRole} onChange={(event) => { setJobRole(event.target.value); setManualRole(event.target.value); setJobInvalid(false) }} placeholder="例如：产品运营助理 / 新媒体内容 / 项目协作" /></label>}
           {savedJobTitle && <p>这次使用已保存岗位：{savedJobTitle}。{manualRole && <span>原来手填的方向：{manualRole}</span>}</p>}
           {jobInvalid && <p className="campus-note" role="status">{jobId ? '岗位版本已变化，请重新选择确认当前岗位；不会自动使用旧版本。' : '原岗位已不可用，请重新选择；手填方向和经历仍保留。'}</p>}
           {jobInvalid && jobId && <div className="campus-actions"><button type="button" onClick={() => { setJobInvalid(false); setPrepNote('已明确选择当前岗位版本。') }}>确认使用当前岗位版本</button></div>}
@@ -258,7 +258,7 @@ function InterviewPreparation({ uid }) {
         <section className="interview-prep-step campus-form" hidden={isMobile && view !== 'materials'} aria-labelledby={isMobile ? undefined : 'interview-prep-material'}>
           {!isMobile && <h2 id="interview-prep-material">练习材料</h2>}
           {recoveryNote && <p className="campus-note" role="status">{recoveryNote}</p>}
-          <label>使用哪份已保存简历<select value={resumeId} onChange={(event) => { setResumeId(event.target.value); setSourceInvalid(false); setRecoveryNote('') }}><option value="">使用下方文字，不选择简历</option>{resumes.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label>
+          <label>使用哪份已保存简历<select value={resumeId} onChange={(event) => { setResumeId(event.target.value); setSourceInvalid(false); setRecoveryNote('') }}><option value="">自己填写经历（不选已有简历）</option>{resumes.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label>
           {!resumeId && <>
             <label>这次带入的真实经历<textarea maxLength={20000} value={text} onChange={(event) => { setText(event.target.value); setSourceInvalid(false) }} placeholder="课程、社团或项目中，你实际做过的事情" /></label>
             <div className="campus-actions">
@@ -269,24 +269,24 @@ function InterviewPreparation({ uid }) {
         </section>
 
         <details className="interview-prep-step interview-prep-settings" hidden={isMobile && view !== 'settings'} open={isMobile ? true : undefined}>
-          <summary hidden={isMobile}>练习设置：{settings}</summary>
+          <summary hidden={isMobile}>题数与类型（点开可改）：{settings}</summary>
           <div className="interview-prep-options campus-form">
             <label>练习类型<select value={mode} onChange={(event) => setMode(event.target.value)}><option value="mixed">综合练习</option><option value="behavioral">经历与表达</option><option value="technical">专业与技术</option></select></label>
-            <label>题数<select value={count} onChange={(event) => setCount(Number(event.target.value))}>{[2, 4, 6, 8].map((value) => <option key={value} value={value}>{value} 题</option>)}</select></label>
+            <label>题数<select value={count} onChange={(event) => setCount(Number(event.target.value))}>{[2, 4, 6, 8].map((value) => <option key={value} value={value}>{value} 题（约 {Math.round(value * 1.5)} 分钟）</option>)}</select></label>
           </div>
         </details>
 
         <footer className="interview-prep-step campus-form">
           {ready && <RequestError error={error} />}
-          {!view && <div className="campus-actions"><button className="primary" type="submit" disabled={!isMobile && (sourceInvalid || jobInvalid || !jobRole.trim())}>{pendingAction === 'start' ? '正在准备题目…' : '开始中文面试'}</button></div>}
+          {!view && <div className="campus-actions"><button className="primary" type="submit" disabled={!isMobile && (sourceInvalid || jobInvalid || !jobRole.trim())}>{pendingAction === 'start' ? '正在准备题目…' : '开始中文面试'}</button><span className="resume-label-hint">{!jobRole.trim() ? '填个想练的方向（如“产品运营助理”）就能直接开始。' : '不用先录岗位，直接开始就行。'}</span></div>}
           {showRecovery && unfinishedInterview && <Link className="button" to={`/interview/session/${unfinishedInterview._id}`}>继续上次面试</Link>}
           <div className="interview-prep-secondary campus-actions">
-            <button type="button" onClick={() => saveExplicitly('save')}>保存准备单</button>
-            {(!view || view === 'direction') && <button type="button" onClick={() => saveExplicitly('job')}>上传岗位截图，保留这张准备单</button>}
+            <button type="button" onClick={() => saveExplicitly('save')}>暂存设置</button>
+            {(!view || view === 'direction') && <button type="button" onClick={() => saveExplicitly('job')}>上传岗位截图（保留当前设置）</button>}
             {!view && <Link to="/history">查看以前的练习</Link>}
           </div>
-          {pendingAction === 'job' && <p role="status">正在保存准备单并打开岗位截图入口…</p>}
-          {isMobile && pendingAction === 'save' && <p role="status">正在保存准备单…</p>}
+          {pendingAction === 'job' && <p role="status">正在保存设置并打开岗位截图入口…</p>}
+          {isMobile && pendingAction === 'save' && <p role="status">正在保存设置…</p>}
           {view && pendingAction === 'start' && <p role="status">正在准备题目…</p>}
           {prepNote && <p role="status">{prepNote}</p>}
         </footer>

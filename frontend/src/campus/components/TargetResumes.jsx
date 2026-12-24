@@ -67,8 +67,8 @@ export default function TargetResumes({ resumeId, jobId, disabled, onWorkChange 
   }
   return <section className="campus-panel resume-versions-card campus-form"><h2>企业定向简历</h2><RequestError error={error} onRetry={load} />
     {work === 'working' && <p role="status">正在处理定向版本，请稍候…</p>}
-    <details className="campus-tool"><summary>为岗位生成独立版本</summary><p>使用已保存的简历，不改原件；核对事实后单独确认教师导出权限。</p><button type="button" disabled={disabled || busy || !resumeId || !jobId} onClick={generate}>{busy ? '正在生成定向版本…' : '为所选岗位生成定向版本'}</button>
-    {(!resumeId || !jobId) && <p>请先保存并选择简历，再选择目标岗位。</p>}</details>
+    <details className="campus-tool"><summary>按某个岗位另存一份简历</summary><p>用已保存的简历另存一份贴合岗位的版本，不改你原来的简历。</p><button type="button" disabled={disabled || busy || !resumeId || !jobId} onClick={generate}>{busy ? '正在生成新版本…' : '按岗位生成一份新简历'}</button>
+    {(!resumeId || !jobId) ? <p className="resume-label-hint">先在「编辑简历」保存并选定简历，再去「找个方向」录入或选好岗位，这个按钮就会点亮。</p> : disabled ? <p className="resume-label-hint">当前有未保存的编辑或正在处理其他操作，先保存后再生成。</p> : null}</details>
     {targets.map((target) => <TargetEditor key={`${target.id}:${target.revision}`} target={target} onWorkChange={reportEditorWork} onChanged={(updated) => { listVersion.current += 1; setTargets((current) => current.map((row) => row.id === updated.id ? updated : row)) }} />)}
   </section>
 }

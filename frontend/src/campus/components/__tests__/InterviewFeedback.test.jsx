@@ -19,7 +19,7 @@ it('does not manufacture a total when every observation is missing', () => {
 })
 it('labels legacy values and excludes discovery from all comparisons', () => {
   render(<ScoreBasis item={{ overallScore: 0 }} />)
-  expect(screen.getByText(/旧规则成绩/)).toBeInTheDocument()
+  expect(screen.getByText(/早期练习记录/)).toBeInTheDocument()
   expect(interviewScore({ overallScore: 0 })).toBe(0)
   expect(interviewScore({ ...score, purpose: 'discovery' })).toBeNull()
   expect(comparisonKey({ ...score, purpose: 'discovery' })).toBeNull()
@@ -51,7 +51,7 @@ it('shows one actionable recommendation while preserving complete secondary feed
   expect(screen.getByText(first)).toBeVisible()
   expect(screen.getAllByText(first)).toHaveLength(1)
   expect(screen.getByRole('heading', { name: '本次成绩：0分' })).toBeVisible()
-  expect(screen.getByText('评分范围：表达清楚')).toBeVisible()
+  expect(screen.getByText('本次计入：表达清楚')).toBeVisible()
   expect(screen.getByText('回答覆盖：表达清楚 1/2')).toBeVisible()
   const secondary = [second, overview, '补充验证过程', '目标说明清楚']
   secondary.forEach((text) => expect(screen.getByText(text)).not.toBeVisible())

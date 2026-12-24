@@ -304,8 +304,8 @@ export default function ProfilePage() {
     {loaded && <form ref={editor} className="campus-form" noValidate onSubmit={submit}><fieldset disabled={busy} className="campus-form campus-fieldset">
       <div className="campus-form" hidden={view !== 'personal' || (isMobile && !panel)}>
       <div className="campus-form" data-profile-view="personal" data-profile-panel="basics" hidden={!panelVisible('basics')}>
-      <section className="profile-section-card"><h2>基本档案</h2><div className="profile-form-grid-2"><label>姓名<input name="displayName" maxLength={100} value={profile.displayName || ''} onChange={(event) => setField('displayName', event.target.value)} /></label><label>所在地<input name="location" maxLength={100} value={profile.location || ''} onChange={(event) => setField('location', event.target.value)} /></label><label>年级<select name="studyStage" value={profile.studyStage || ''} onChange={(event) => setField('studyStage', event.target.value)}><option value="">暂不填写</option>{STUDY_STAGES.map((stage) => <option key={stage}>{stage}</option>)}</select></label><label>大学在读情况<select name="collegeStudent" value={profile.collegeStudentKnown && profile.collegeStudent != null ? String(profile.collegeStudent) : ''} onChange={(event) => setProfile((current) => ({ ...current, collegeStudentKnown: true, collegeStudent: event.target.value === '' ? null : event.target.value === 'true' }))}><option value="">未知或暂不回答</option><option value="true">目前在读大学</option><option value="false">目前不在读大学</option></select></label></div>
-      <label>感兴趣的方向（逗号分隔）<input name="interests" maxLength={1000} value={interests} onChange={(event) => setInterests(event.target.value)} placeholder="可以写喜欢做的事，不必先确定岗位" /></label>
+      <section className="profile-section-card"><h2>基本档案</h2><div className="profile-form-grid-2"><label>姓名<input name="displayName" maxLength={100} value={profile.displayName || ''} onChange={(event) => setField('displayName', event.target.value)} /></label><label>所在地<input name="location" maxLength={100} value={profile.location || ''} onChange={(event) => setField('location', event.target.value)} /></label><label>年级<select name="studyStage" value={profile.studyStage || ''} onChange={(event) => setField('studyStage', event.target.value)}><option value="">暂不填写</option>{STUDY_STAGES.map((stage) => <option key={stage}>{stage}</option>)}</select></label><label>是否在校（选填）<select name="collegeStudent" value={profile.collegeStudentKnown && profile.collegeStudent != null ? String(profile.collegeStudent) : ''} onChange={(event) => setProfile((current) => ({ ...current, collegeStudentKnown: true, collegeStudent: event.target.value === '' ? null : event.target.value === 'true' }))}><option value="">暂不填写</option><option value="true">目前在读大学</option><option value="false">不在校 / 已结业</option></select></label></div>
+      <label>感兴趣的方向（用逗号或顿号隔开都可以）<input name="interests" maxLength={1000} value={interests} onChange={(event) => setInterests(event.target.value)} placeholder="可以写喜欢做的事，不必先确定岗位" /></label>
       <label>简介<textarea name="bio" maxLength={500} value={profile.bio || ''} onChange={(event) => setField('bio', event.target.value)} /></label>
       <SectionPolish source={profile.bio || ''} maxLength={500} disabled={busy} onAdopt={(value) => { setField('bio', value); setPolishedView('personal') }} />
       {polishedView === 'personal' && <p role="status">已采纳到输入框，尚未保存。</p>}</section>
@@ -357,13 +357,13 @@ export default function ProfilePage() {
         <span className="profile-save-dot" aria-hidden="true" />
         <p className="profile-save-scope">{dirty ? '尚有未保存的档案修改 · 点一次即可保存各栏目已填内容，空着的以后再补也不影响。' : '点一次即可保存各栏目已填好的内容，空着的地方不会拦住你。'}</p>
       </div>
-      <div className="profile-form-actions"><button className="btn-secondary-outline" type="button" disabled={!dirty} onClick={() => { if (window.confirm('放弃当前未保存的档案编辑？已导入的原件不会被丢弃。')) load() }}>放弃本次档案编辑</button>
-      <button className="primary btn-primary-green" type="submit">{saving ? '正在保存…' : '保存档案与成长材料'}</button></div>
+      <div className="profile-form-actions">{dirty && <button className="btn-secondary-outline" type="button" onClick={() => { if (window.confirm('放弃当前未保存的档案编辑？已导入的原件不会被丢弃。')) load() }}>撤销未保存修改</button>}
+      <button className="primary btn-primary-green" type="submit">{saving ? '正在保存…' : '保存这些内容'}</button></div>
       </div>
     </fieldset></form>}
     {panel === 'basics' && <Link className="profile-mobile-row" to={importDestination} state={{ openProfileUpload: true }}>上传已有简历，导入档案</Link>}
     </section>
-    <section hidden={!showMaterials || (isMobile && !panel && loaded)} className="campus-form" aria-label="导入与授权管理">
+    <section hidden={!showMaterials || (isMobile && !panel && loaded)} className="campus-form" aria-label="导入简历与班级辅导">
       {!loaded && <RequestError error={error} onRetry={load} />}
       {!loaded && !error && <p role="status">正在读取个人资料…</p>}
       {panelVisible('import') && (saveUnknown ? <p role="status">档案保存结果尚未确认。请返回个人档案检查保存结果后再导入。{isMobile && <Link className="profile-mobile-inline-link" to={destination('personal', 'basics')}>返回基本档案</Link>}</p>
